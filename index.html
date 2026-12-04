@@ -188,7 +188,7 @@
 
         /* 各背景でのレイヤー調整 */
         .container.bg-bw .clouds { display:none; }
-        .container.bg-hell .clouds { display: none; }
+        .container.bg-hell .clouds { display:none; }
         .container.bg-cloudy .clouds { filter: hue-rotate(45deg) saturate(1.35) brightness(.7); opacity: .72; }
         .container.bg-heaven .clouds { filter: brightness(1.35) sepia(.12); opacity: .92; }
         .container.bg-heaven-plus .clouds { filter:brightness(1.2) hue-rotate(24deg) sepia(.24); opacity:.88; }
@@ -1630,6 +1630,10 @@
             border-radius: 0.8cqw;
             image-rendering: pixelated;
         }
+        .explanation-icon[data-character-portrait-id] { border-radius:0; border-width:.18cqw; box-shadow:inset 0 0 .7cqw rgba(255,255,255,.14),0 0 .75cqw rgba(0,0,0,.55); }
+        .explanation-icon[data-character-portrait-id="anri"] { border-color:#ff5262; box-shadow:inset 0 0 .7cqw rgba(255,70,86,.22),0 0 .75cqw rgba(255,24,48,.5); }
+        .explanation-icon[data-character-portrait-id="megumi"] { border-color:#dda0ef; box-shadow:inset 0 0 .7cqw rgba(209,112,242,.2),0 0 .75cqw rgba(164,55,205,.48); }
+        .explanation-icon[data-character-portrait-id="rino"] { border-color:#ffe779; box-shadow:inset 0 0 .7cqw rgba(255,224,80,.2),0 0 .75cqw rgba(164,206,68,.45); }
 
         .explanation-item .explanation-text {
             font-size: 1.0cqw;
@@ -1789,6 +1793,15 @@
         .hot-rank-2 { background:linear-gradient(115deg,#a90f00 0%,#ff4b00 28%,#ff9800 47%,#f4f8fb 69%,#aeb9c4 84%,#ff6500 100%); border-color:#eef6ff; }
         .hot-rank-3 { background:linear-gradient(115deg,#9f1200 0%,#ff3d00 28%,#ff8f00 48%,#e2a06c 69%,#9a4f24 84%,#ff5b00 100%); border-color:#f3b27a; }
         .hot-rank-normal { background:linear-gradient(115deg,#9f0b00 0%,#ef2600 35%,#ff5b00 67%,#ff9d00 100%); border-color:#ffad55; }
+        .stage-award-badge { position:relative; isolation:isolate; display:inline-flex; align-items:center; gap:.38cqw; min-height:1.95cqw; box-sizing:border-box; padding:.32cqh .78cqw .32cqh .48cqw; border:.12cqw solid rgba(255,255,255,.72); border-radius:0; color:#fff; font-size:.84cqw; font-weight:950; line-height:1; letter-spacing:.04em; white-space:nowrap; text-shadow:0 .09cqw .18cqw rgba(0,0,0,.9); background-size:220% 100% !important; animation:stageAwardGlow 3.4s ease-in-out infinite; box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.6),0 0 .72cqw var(--award-glow,rgba(255,255,255,.35)); }
+        .stage-award-badge::before { display:inline-flex; align-items:center; justify-content:center; width:1.15cqw; height:1.15cqw; min-width:1.15cqw; box-sizing:border-box; border:1px solid currentColor; background:rgba(0,0,0,.36); font-size:.72cqw; line-height:1; box-shadow:inset 0 0 .35cqw rgba(255,255,255,.2),0 0 .35cqw currentColor; }
+        .stage-award-anri { --award-glow:rgba(255,24,48,.72); background:linear-gradient(110deg,#030303 0%,#310006 27%,#d20b24 48%,#ff5360 58%,#3a0008 75%,#050505 100%); border-color:#ff6570; }
+        .stage-award-anri::before { content:'◆'; color:#ff5360; }
+        .stage-award-megumi { --award-glow:rgba(190,76,255,.68); background:linear-gradient(110deg,#100018 0%,#4b0a69 30%,#a33bc4 50%,#efb5ff 59%,#5e117a 76%,#16051f 100%); border-color:#e6a8f6; }
+        .stage-award-megumi::before { content:'✦'; color:#efb5ff; }
+        .stage-award-rino { --award-glow:rgba(255,203,48,.66); background:linear-gradient(110deg,#493000 0%,#d68300 28%,#ffd740 48%,#fff2a0 57%,#76bd3b 74%,#355d17 100%); border-color:#fff09a; color:#fffde7; }
+        .stage-award-rino::before { content:'★'; color:#fff3a6; }
+        @keyframes stageAwardGlow { 0%,100% { background-position:0% 50%; filter:brightness(.96); } 50% { background-position:100% 50%; filter:brightness(1.14); } }
         .stage-type-badge { display:inline-flex; align-items:center; min-height:1.85cqw; box-sizing:border-box; padding:.3cqh .7cqw !important; border-radius:0 !important; font-size:.86cqw !important; font-weight:800; line-height:1; letter-spacing:.035em; box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 .16cqw .45cqw rgba(0,0,0,.28); }
         /* 従来のステージタイプバッジに近い丸い見た目で、表／裏だけを控えめに区別する。 */
         .stage-face-types { display:inline-flex; align-items:center; min-height:1.85cqw; border:1px solid #85e6ff; border-radius:0; overflow:hidden; background:linear-gradient(135deg,#166bb0,#269fbe); box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 .16cqw .45cqw rgba(0,0,0,.28); white-space:nowrap; }
@@ -2791,14 +2804,19 @@
             <div class="auth-box" style="width:min(72cqw,800px); max-height:76cqh; overflow-y:auto; text-align:left; border-color:#74ecff; box-shadow:0 0 2cqw rgba(90,225,255,.35);">
                 <h2 style="text-align:center; margin:0 0 1.8cqh; color:#bdf8ff; letter-spacing:.12em;">PATCH NOTES</h2>
                 <div style="padding:1.3cqw; border:1px solid rgba(116,236,255,.55); background:rgba(8,28,50,.78);">
-                    <div style="font-size:1.35em; font-weight:bold; color:#fff36b; margin-bottom:1cqh;">LATEST UPDATE</div>
+                    <div style="font-size:1.35em; font-weight:bold; color:#fff36b; margin-bottom:1cqh;">HOT / SPECTATE UPDATE</div>
                     <ul style="margin:0; padding-left:1.6em; line-height:1.85; color:#e8f8ff;">
-                        <li>ワープゲートを追加。表面・裏面を同じ座標で行き来できるようになりました。</li>
-                        <li>表面／裏面ごとにステージタイプを設定可能に。裏面のゴースト・観戦表示にも対応。</li>
-                        <li>ハーフブロック、左右トランポリン、ブラックホールなどの新ブロックを追加。</li>
-                        <li>HARDステージタイプを追加。通常敵の体力が3倍になり、体力バーも表示されます。</li>
-                        <li>デイリーショップを店内風UIへ刷新。店員キャラクターと商品棚を追加。</li>
-                        <li>新規登録時のチュートリアル、ピクステ豆知識、ステージ一覧のバッジUIを改善。</li>
+                        <li>最新650ステージを対象にしたHOTランキングを追加。上位50件に「HOT #順位」が表示され、「HOT順」で並び替えられます。</li>
+                        <li>HOT上位3件は金・銀・銅と赤オレンジ、それ以降は赤オレンジの専用デザインになりました。</li>
+                        <li>設楽アンリ賞、紫野メグミ賞、桜木リノ賞を追加。プレイ数・クリア率・公開後の日数から各1作品を選出します。</li>
+                        <li>難易度、ステージタイプ、HOT、各賞のバッジを四角いデザインに統一しました。</li>
+                        <li>ピクステ豆知識に、HOT #1と3つのステージ賞の判定方法を追加しました。</li>
+                        <li>ホーム画面とプレイ画面の走査線を廃止し、背景を見やすくしました。</li>
+                        <li>観戦中の表面／裏面切り替えを修正。裏面でも敵・木箱・動くギミックが進行するようになりました。</li>
+                        <li>観戦時にワープゲート判定とゴーストの面データが重なり、表裏が二重反転する不具合を修正しました。</li>
+                        <li>観戦対象を通常色で表示し、GHOSTSがONの時だけ他プレイヤーを半透明で表示するよう修正しました。</li>
+                        <li>ピクステ豆知識のHOT・各賞紹介を、通常ブロックや店員の顔写真を使った表示へ更新しました。</li>
+                        <li>チャットを複数行入力に対応し、送信後のメッセージにも改行が反映されるようになりました。</li>
                     </ul>
                 </div>
                 <div style="text-align:center; margin-top:2cqh;"><button class="pixel-btn small" onclick="closePatchNotes()">戻る</button></div>
@@ -2992,7 +3010,7 @@
                 <button onclick="clearChatReply()" style="background:none; border:none; color:#d9ebff; cursor:pointer; font-size:1.4cqw;">✕</button>
             </div>
             <div style="width: 90%; display: flex; gap: 1cqw;">
-                <input type="text" id="chat-input" maxlength="300" placeholder="メッセージを入力...（最大300文字）" style="flex: 1; background: #1a1a2e; border: 0.2cqw solid #fff; color: #fff; padding: 1cqw; font-size: 1.5cqw;">
+                <textarea id="chat-input" maxlength="300" rows="3" placeholder="メッセージを入力...（最大300文字）" style="flex:1; min-height:7cqh; max-height:16cqh; resize:vertical; box-sizing:border-box; background:#1a1a2e; border:0.2cqw solid #fff; color:#fff; padding:1cqw; font-size:1.5cqw; line-height:1.35; font-family:inherit;"></textarea>
                 <button class="pixel-btn small" style="width: 15cqw;" onclick="sendChat()">送信</button>
             </div>
         </div>
@@ -3579,10 +3597,10 @@
         const CONFIG = {
             // GASの「デプロイ」→「新しいデプロイ」で発行されたWebアプリURLをここに貼り付ける（メモ用）
             // google.script.run を使う場合は空でも動作します
-            DEPLOY_URL: "https://script.google.com/macros/s/AKfycbw9wHd8zPEJVHQ3qkh3pWeSlVOlL6nXkbFDr_9OBkMbjfba1TCNq-p_rB3rTOvumgGk/exec",
+            DEPLOY_URL: "https://script.google.com/macros/s/AKfycbzMsgButSHUhuhqAstigJH0qvfJSxg0nB49ufN-8ewNuXmRFs_w-MM8xWicAYSLnDyB/exec",
             IS_LOGGED_IN: false,
             USERNAME: "",
-            VERSION: "3.12.1"
+            VERSION: "3.12.2"
         };
         const NEW_VERSION_URL = "https://scratch.mit.edu/projects/1331690710";
         let userGold = 0;
@@ -3976,6 +3994,12 @@ function getPswcWinnerCount(username) {
         let hotStageRankingReady = false;
         let hotStageRankById = new Map();
         let hotStageScoreById = new Map();
+        const STAGE_AWARD_DEFINITIONS = [
+            { id:'anri', name:'設楽アンリ賞', targetRate:3, className:'stage-award-anri' },
+            { id:'megumi', name:'紫野メグミ賞', targetRate:20, className:'stage-award-megumi' },
+            { id:'rino', name:'桜木リノ賞', targetRate:1, className:'stage-award-rino' }
+        ];
+        let stageAwardsById = new Map();
         function getStagePublishedTime(stage) {
             const raw = stage?.timestamp ?? stage?.publishedAt ?? stage?.createdAt;
             const numeric = Number(raw);
@@ -3986,7 +4010,8 @@ function getPswcWinnerCount(username) {
         function buildHotStageRanking(stages) {
             if (hotStageRankingReady || !Array.isArray(stages)) return;
             const loadedAt = Date.now();
-            const candidates = stages.slice(0, 650).map(stage => {
+            const latestStages = stages.slice(0, 650);
+            const candidates = latestStages.map(stage => {
                 const timestamp = getStagePublishedTime(stage);
                 const ageHours = timestamp > 0 ? Math.max(0, (loadedAt - timestamp) / 3600000) : NaN;
                 const score = Number.isFinite(ageHours) ? (Number(stage.attempts) || 0) / (ageHours + 30) : -1;
@@ -3995,6 +4020,27 @@ function getPswcWinnerCount(username) {
             candidates.sort((a, b) => (b.score - a.score) || ((Number(b.stage.id) || 0) - (Number(a.stage.id) || 0)));
             hotStageRankById = new Map(candidates.slice(0, 50).map((item, index) => [item.id, index + 1]));
             hotStageScoreById = new Map(candidates.map(item => [item.id, item.score]));
+
+            // 各店員賞: 指定クリア率への近さ・プレイ数・公開からの日数で、最新650件から1作品を選ぶ。
+            stageAwardsById = new Map();
+            STAGE_AWARD_DEFINITIONS.forEach(award => {
+                const winner = latestStages.map(stage => {
+                    const attempts = Number(stage.attempts) || 0;
+                    const clears = Number(stage.clears) || 0;
+                    const timestamp = getStagePublishedTime(stage);
+                    if (attempts <= 0 || timestamp <= 0) return null;
+                    const clearRate = clears / attempts * 100;
+                    const closeness = Math.max(0, 5 - Math.abs(clearRate - award.targetRate));
+                    const ageDays = Math.max(1, (loadedAt - timestamp) / 86400000);
+                    return { stage, score:attempts * closeness / ageDays };
+                }).filter(item => item && item.score > 0)
+                  .sort((a, b) => (b.score - a.score) || ((Number(b.stage.id) || 0) - (Number(a.stage.id) || 0)))[0];
+                if (!winner) return;
+                const id = String(winner.stage.id);
+                const awards = stageAwardsById.get(id) || [];
+                awards.push(award.id);
+                stageAwardsById.set(id, awards);
+            });
             hotStageRankingReady = true;
         }
         function getCachedStagesArray() {
@@ -6517,6 +6563,13 @@ function getPswcWinnerCount(username) {
                 sections.push(`<div class="explanation-item"><canvas class="explanation-icon" data-stage-type="${stage.type}"></canvas><div class="explanation-text"><div style="font-size: 1.2cqw; font-weight: bold; margin-bottom: 0.5cqw;">${stage.title}</div><div>${stage.text}</div></div></div>`);
             });
             sections.push('</div>');
+            sections.push('<div style="font-size:2.2cqw; font-weight:bold; margin:2cqh 0 1.2cqw;">STAGE AWARDS</div>');
+            sections.push('<div style="display:grid; gap:1cqw;">');
+            sections.push('<div class="explanation-item"><canvas class="explanation-icon" data-tool-type="B"></canvas><div class="explanation-text"><div style="margin-bottom:.55cqh;"><span class="hot-rank-badge hot-rank-1">HOT #1</span></div><div>今最もアツいステージに贈られる賞です。</div></div></div>');
+            sections.push('<div class="explanation-item"><canvas class="explanation-icon" data-character-portrait-id="anri"></canvas><div class="explanation-text"><div style="margin-bottom:.55cqh;"><span class="stage-award-badge stage-award-anri">設楽アンリ賞</span></div><div>独創性と難しさを兼ね備えたステージに贈られる賞です。</div></div></div>');
+            sections.push('<div class="explanation-item"><canvas class="explanation-icon" data-character-portrait-id="megumi"></canvas><div class="explanation-text"><div style="margin-bottom:.55cqh;"><span class="stage-award-badge stage-award-megumi">紫野メグミ賞</span></div><div>新たなアイデアを見せたステージに贈られる賞です。</div></div></div>');
+            sections.push('<div class="explanation-item"><canvas class="explanation-icon" data-character-portrait-id="rino"></canvas><div class="explanation-text"><div style="margin-bottom:.55cqh;"><span class="stage-award-badge stage-award-rino">桜木リノ賞</span></div><div>とても難しいステージに贈られる賞です。</div></div></div>');
+            sections.push('</div>');
             const characterDescriptions = {
                 anri: 'デイリーショップの店員。気が強く、はっきりした言葉で背中を押してくれます。',
                 rino: 'デイリーショップの店員。陽気で明るく、買い物やステージ作りを元気に応援します。',
@@ -6544,11 +6597,26 @@ function getPswcWinnerCount(username) {
                 const type = canvas.dataset.toolType;
                 const stageType = canvas.dataset.stageType;
                 const characterId = canvas.dataset.characterId;
+                const characterPortraitId = canvas.dataset.characterPortraitId;
                 const skinId = canvas.dataset.skinId;
                 canvas.width = 60;
                 canvas.height = 60;
                 const ctx = canvas.getContext('2d');
-                if (skinId) {
+                if (characterPortraitId) {
+                    const keeper = SHOPKEEPERS.find(entry => entry.id === characterPortraitId);
+                    if (keeper) {
+                        const portraitSource = document.createElement('canvas');
+                        portraitSource.width = 160;
+                        portraitSource.height = 160;
+                        const portraitCtx = portraitSource.getContext('2d');
+                        portraitCtx.imageSmoothingEnabled = false;
+                        drawPlayer(portraitCtx, 0, 0, 160, 160, 'custom', false, 'default', keeper.sprite);
+                        ctx.imageSmoothingEnabled = false;
+                        ctx.fillStyle = characterPortraitId === 'anri' ? '#210408' : characterPortraitId === 'megumi' ? '#26052f' : '#5b4208';
+                        ctx.fillRect(0, 0, 60, 60);
+                        ctx.drawImage(portraitSource, 0, 0, 160, 104, 0, 0, 60, 60);
+                    }
+                } else if (skinId) {
                     drawPlayer(ctx, 0, 0, 60, 60, skinId);
                 } else if (characterId) {
                     const keeper = SHOPKEEPERS.find(entry => entry.id === characterId);
@@ -7056,7 +7124,9 @@ function getPswcWinnerCount(username) {
                 const safeUser = encodeURIComponent(username).replace(/'/g, '%27');
                 return `<canvas class="chat-skin-icon" data-chat-skin-user="${safeUser}" title="[_${escapeHtml(username)}_]"></canvas>`;
             });
-            let renderedMessage = messageColor ? `<span style="color:${messageColor};">${withSkins}</span>` : withSkins;
+            // textareaで入力された改行を、リンクや装飾を保ったまま表示にも反映する。
+            const withLineBreaks = withSkins.replace(/\r\n|\r|\n/g, '<br>');
+            let renderedMessage = messageColor ? `<span style="color:${messageColor};">${withLineBreaks}</span>` : withLineBreaks;
             if (textEffect === 'aurora') renderedMessage = `<span class="chat-text-aurora">${renderedMessage}</span>`;
             if (textEffect === 'rainbow') renderedMessage = `<span class="chat-text-rainbow">${renderedMessage}</span>`;
             return isAnnouncement ? `<div class="chat-announcement">${renderedMessage}</div>` : renderedMessage;
@@ -13428,6 +13498,7 @@ function getPswcWinnerCount(username) {
                     const hotId = String(s.id);
                     const serverHotScore = Number(s.hotScore);
                     s._hotRank = hotStageRankById.get(hotId) || Number(s.hotRank) || 0;
+                    s._stageAwards = stageAwardsById.get(hotId) || [];
                     s._hotScore = hotStageScoreById.has(hotId)
                         ? hotStageScoreById.get(hotId)
                         : (Number.isFinite(serverHotScore) ? serverHotScore : -1);
@@ -13463,14 +13534,7 @@ function getPswcWinnerCount(username) {
                     if (a._cr === -1) return (a.name || '').localeCompare(b.name || '');
                     return (b.attempts || 0) - (a.attempts || 0);
                 }
-                if (currentSort === 'reward') {
-                    if (a._cr === -1 && b._cr === -1) return 0;
-                    if (a._cr === -1) return 1;
-                    if (b._cr === -1) return -1;
-                    if (a._cr !== b._cr) return a._cr - b._cr;
-                    return (b.attempts || 0) - (a.attempts || 0);
-                }
-                return 0; // newest はデフォルトの配列順（サーバー側が新着順と想定）
+                return 0; // 難しい順などはサーバー側でページ分割前に確定した順を維持する。
             });
 
             // Pick up!だけを一覧上部へ配置する。PSWC投稿も通常ステージとして扱う。
@@ -13479,7 +13543,8 @@ function getPswcWinnerCount(username) {
             const pswcStages = filtered.filter(isPswcCreator);
             const pickupStages = filtered.filter(s => !isPswcCreator(s) && isPickUpStage(s));
             const otherStages = filtered.filter(s => !isPswcCreator(s) && !isPickUpStage(s));
-            const sortedStages = currentSort === 'hot' ? filtered : [...pswcStages, ...pickupStages, ...otherStages];
+            const sortedStages = currentSort === 'hot' || currentSort === 'reward'
+                ? filtered : [...pswcStages, ...pickupStages, ...otherStages];
 
             container.innerHTML = "";
             const previewJobs = [];
@@ -13557,6 +13622,10 @@ function getPswcWinnerCount(username) {
                 const hotBadge = hotRank >= 1 && hotRank <= 50
                     ? `<span class="hot-rank-badge ${hotClass}">HOT #${hotRank}</span>`
                     : '';
+                const awardBadges = (Array.isArray(s._stageAwards) ? s._stageAwards : []).map(awardId => {
+                    const award = STAGE_AWARD_DEFINITIONS.find(item => item.id === awardId);
+                    return award ? `<span class="stage-award-badge ${award.className}">${award.name}</span>` : '';
+                }).join('');
                 if (customFrameStyle) div.style.cssText += customFrameStyle;
                 // Pick up は難易度に関わらず黄色キラキラエフェクト
                 if (isPickUp || isPswcStage) div.classList.add('stage-item-pickup');
@@ -13647,6 +13716,7 @@ function getPswcWinnerCount(username) {
                                 ${isPswcStage ? '<span class="stage-type-badge" style="background:linear-gradient(135deg,#805200,#ffd54a,#fff0a0); color:#2c1c00; border:1px solid #fff2af;">🏆 PSWC</span>' : ''}
                                 ${diffBadge}
                                 ${hotBadge}
+                                ${awardBadges}
                                 ${faceTypeLabel}
                                 <span style="font-size:1.3cqw; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.name}</span>
                             </div>
@@ -14950,22 +15020,34 @@ function getPswcWinnerCount(username) {
         function syncSpectatorFaceToGhost() {
             // カウントダウン中も先頭フレームの面へ合わせることで、裏面から始まる観戦で
             // 表面が一瞬表示されるのを防ぐ。
-            if (!isGhostSpectatorMode || !playbackGhosts.length) return;
-            const pos = getInterpolatedGhostPosition(getActiveSpectatorGhost());
+            if (!isGhostSpectatorMode) return;
+            const spectatorGhost = getActiveSpectatorGhost();
+            if (!spectatorGhost) return;
+            const pos = getInterpolatedGhostPosition(spectatorGhost);
             if (!pos) return;
             const shouldUseBackFace = pos[3] === 1;
             if (shouldUseBackFace === isUsingBackFace) return;
 
+            // 通常のワープと同様に、離れる面の敵・木箱などを保存してから
+            // 観戦対象が移動した面の実行状態を復元する。
+            saveActiveFaceRuntime();
             isUsingBackFace = shouldUseBackFace;
             applyActiveFaceStageType();
+            restoreActiveFaceRuntime();
+            arrows = [];
+            missiles = [];
+            sickles = [];
+            fireballs = [];
+            spectatorLastSwitchKey = null;
             updateStageCache();
+            playBackFaceWarpEffect(Math.floor(pos[0] + player.w / 2), Math.floor(pos[1] + player.h / 2));
         }
 
         // 観戦では入力でプレイヤーを動かす代わりに、ゴーストの軌跡を物理判定用の
         // プレイヤーへ渡す。これにより踏みつけ、チェックポイント、R/Bスイッチが
         // ゴーストの実際の動きに合わせて再現される。
         function applySpectatorGhostState() {
-            if (!isGhostSpectatorMode || !playbackGhosts.length) return false;
+            if (!isGhostSpectatorMode || !getActiveSpectatorGhost()) return false;
             syncSpectatorFaceToGhost();
             const pos = getInterpolatedGhostPosition(getActiveSpectatorGhost());
             if (!pos) return false;
@@ -16881,7 +16963,9 @@ function getPswcWinnerCount(username) {
             }
 
             if (tile !== 'WG') warpGateLocked = false;
-            if (tile === 'WG' && !warpGateLocked) {
+            // 観戦では保存済みゴーストのface値が唯一の切り替え元。
+            // 通常のゲート接触判定も動かすと同じフレームで二重反転してしまう。
+            if (tile === 'WG' && !warpGateLocked && !isGhostSpectatorMode) {
                 // 表面・裏面の同じ座標のゲートを往復する。
                 saveActiveFaceRuntime();
                 isUsingBackFace = !isUsingBackFace;
@@ -17978,15 +18062,30 @@ function getPswcWinnerCount(username) {
                 }
             }
 
-            // ゴーストの描画。観戦中は選択した1人だけを通常色で描画する。
-            if (!isGhostSpectatorMode && !isCountingDown && !isSolitudeStageType(currentStageType) && showGhosts && playbackGhosts.length > 0) {
+            // 通常プレイでは全ゴーストを半透明で表示する。
+            // 観戦では対象を通常色で常に表示し、GHOSTSがONなら他のゴーストも半透明で重ねる。
+            const activeSpectatorGhost = isGhostSpectatorMode ? getActiveSpectatorGhost() : null;
+            const canDrawNormalGhosts = !isGhostSpectatorMode && !isSolitudeStageType(currentStageType) && showGhosts;
+            if (!isCountingDown && (activeSpectatorGhost || (canDrawNormalGhosts && playbackGhosts.length > 0))) {
+                const ghostsToDraw = [];
+                if (activeSpectatorGhost) ghostsToDraw.push({ ghost:activeSpectatorGhost, alpha:1 });
+                if (isGhostSpectatorMode && showGhosts) {
+                    playbackGhosts.forEach(ghost => {
+                        const isTarget = activeSpectatorGhost
+                            && String(ghost.name) === String(activeSpectatorGhost.name)
+                            && Number(ghost.time) === Number(activeSpectatorGhost.time);
+                        if (!isTarget) ghostsToDraw.push({ ghost, alpha:.5 });
+                    });
+                } else if (!isGhostSpectatorMode && canDrawNormalGhosts) {
+                    playbackGhosts.forEach(ghost => ghostsToDraw.push({ ghost, alpha:.5 }));
+                }
+
                 cachedGameCtx.save();
-                cachedGameCtx.globalAlpha = isGhostSpectatorMode ? 1 : 0.5;
                 cachedGameCtx.font = `${ch * 0.3}px sans-serif`; // フォント設定をループの外へ
                 cachedGameCtx.textAlign = "center";
                 
-                for (let i = 0; i < playbackGhosts.length; i++) {
-                    const ghost = playbackGhosts[i];
+                for (let i = 0; i < ghostsToDraw.length; i++) {
+                    const ghost = ghostsToDraw[i].ghost;
                     const pos = getInterpolatedGhostPosition(ghost);
                     if (!pos) continue;
                     // 4要素目がある新形式では、同じ面にいるゴーストだけを表示する。
@@ -17997,6 +18096,7 @@ function getPswcWinnerCount(username) {
                     const gy = pos[1];
                     const gf = pos[2] === 1 ? 'right' : 'left';
 
+                    cachedGameCtx.globalAlpha = ghostsToDraw[i].alpha;
                     // ライ・アルバロステージでは、ゴーストも全員ライの専用スキンで統一する。
                     const ghostSkin = isRaiAlvaroStageType(currentStageType) ? 'rai_alvaro_stage_avatar' : (ghost.skin || 'default');
                     drawPlayer(cachedGameCtx, gx * cw, gy * ch, player.w * cw, player.h * ch, ghostSkin, true, ghost.color || 'default', ghost.customSprite, gf, ghost.name);
