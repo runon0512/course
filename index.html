@@ -2586,6 +2586,30 @@
             box-shadow: none !important;
         }
 
+        #stage-list-overlay, #leaderboard-overlay, #chat-overlay, #dm-overlay {
+            scrollbar-color: #53bb9e #101c26;
+            scrollbar-width: thin;
+        }
+        :is(#stage-list-overlay,#leaderboard-overlay,#chat-overlay,#dm-overlay) :is(input:not([type=checkbox]),textarea,select) {
+            box-sizing: border-box;
+            border-radius: .35rem !important;
+            font-family: inherit;
+            min-width: 0;
+        }
+        :is(#stage-list-overlay,#leaderboard-overlay,#chat-overlay,#dm-overlay) :focus-visible,
+        .compat-warning button:focus-visible {
+            outline: 2px solid #72ffda !important;
+            outline-offset: 2px;
+        }
+        .chat-msg-item > div { min-width: 0; overflow-wrap: anywhere; }
+        .chat-msg-item .chat-user { flex-wrap: wrap; }
+        #chat-input { resize: none !important; overflow-y: auto; }
+        .compat-warning {
+            color: #edfaff; background: #101c26; border: 1px solid #53bb9e;
+            border-radius: 12px; text-align: center; max-width: min(80vw, 30rem);
+            overflow-wrap: anywhere; padding: 1.5rem;
+        }
+        .compat-warning::backdrop { background: rgba(0,0,0,.75); }
     </style>
 </head>
     <body>
@@ -3597,10 +3621,10 @@
         const CONFIG = {
             // GASの「デプロイ」→「新しいデプロイ」で発行されたWebアプリURLをここに貼り付ける（メモ用）
             // google.script.run を使う場合は空でも動作します
-            DEPLOY_URL: "https://script.google.com/macros/s/AKfycbzMsgButSHUhuhqAstigJH0qvfJSxg0nB49ufN-8ewNuXmRFs_w-MM8xWicAYSLnDyB/exec",
+            DEPLOY_URL: "https://script.google.com/macros/s/AKfycbyZ7Z_rGfaLlS4CQBe6fdiwnyqWOKFBi17MkGYFfdRxZwNMzx0uLqd2s43bpmBR8Tsh/exec",
             IS_LOGGED_IN: false,
             USERNAME: "",
-            VERSION: "3.12.2"
+            VERSION: "3.12.2R"
         };
         const NEW_VERSION_URL = "https://scratch.mit.edu/projects/1331690710";
         let userGold = 0;
@@ -3631,6 +3655,17 @@
         // 一度開いたDMは、この画面を閉じるまで端末側にも保持する。
         // 受信箱から戻った際に「読み込み中」を挟まず、まず前回表示を即座に描画するためのキャッシュ。
         const dmMessagesByPartner = Object.create(null);
+        let dmReadVersion = 0;
+        const pendingReads = new Map();
+        function sharedRead(action, payload) {
+            const key = JSON.stringify([action, payload]);
+            if (pendingReads.has(key)) return pendingReads.get(key);
+            const request = callApi(action, payload).finally(() => {
+                if (pendingReads.get(key) === request) pendingReads.delete(key);
+            });
+            pendingReads.set(key, request);
+            return request;
+        }
         let guildBulletinRefreshId = null;
         let currentGuildDetails = null; 
         let guildBadgeByMember = Object.create(null);
@@ -6135,6 +6170,15 @@ function getPswcWinnerCount(username) {
                 cachedStages = null;
                 rankingStages = [];
                 allStagesForOvrLoaded = false;
+                hotStageRankingReady = false;
+                hotStageRankById.clear();
+                hotStageScoreById.clear();
+                stageAwardsById.clear();
+                stageListPageCache.clear();
+                ++stageListRenderVersion;
+                ++dmReadVersion;
+                pendingReads.clear();
+                Object.keys(dmMessagesByPartner).forEach(key => delete dmMessagesByPartner[key]);
                 showLoggedInHome(res.username);
                 if (openTutorialAfterRegistration) {
                     openTutorialAfterRegistration = false;
@@ -7102,7 +7146,7 @@ function getPswcWinnerCount(username) {
                 }
                 if (!url) return match;
                 const href = url.startsWith('http') ? url : `https://${url}`;
-                return `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--secondary-color); text-decoration:underline; word-break:break-all;">${url}</a>${trail}`;
+                return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" style="color:var(--secondary-color); text-decoration:underline; word-break:break-all;">${escapeHtml(url)}</a>${escapeHtml(trail)}`;
             });
 
             // 候補から選択された実在ユーザー名を長い順に照合するため、日本語や空白を含む名前にも対応できる
@@ -7334,10 +7378,11 @@ function getPswcWinnerCount(username) {
             return `pixel_dm_seen_${CONFIG.USERNAME}_${partner}`;
         }
 
-        async function refreshDirectMessageNotifications() {
+        async function refreshDirectMessageNotifications(inbox = null) {
             if (!CONFIG.IS_LOGGED_IN) return;
-            const res = await callApi('getDirectMessageInbox', { username: CONFIG.USERNAME });
-            if (!res || !res.success) return;
+            const owner = CONFIG.USERNAME;
+            const res = inbox || await sharedRead('getDirectMessageInbox', { username: CONFIG.USERNAME });
+            if (owner !== CONFIG.USERNAME || !res || !res.success) return;
             const isOpen = document.getElementById('dm-overlay').style.display === 'flex';
             let hasUnread = false;
             (res.conversations || []).forEach(conversation => {
@@ -7381,10 +7426,17 @@ function getPswcWinnerCount(username) {
             document.getElementById('dm-stage-search').style.display = 'none';
             document.getElementById('dm-selected-stage-info').style.display = 'none';
             document.getElementById('dm-selected-image-info').style.display = 'none';
-            const res = await callApi('getDirectMessageInbox', { username: CONFIG.USERNAME });
-            if (!res || !res.success) return;
-            await ensurePlayerLevelsLoaded();
+            const version = ++dmReadVersion;
+            const [res] = await Promise.all([
+                sharedRead('getDirectMessageInbox', { username: CONFIG.USERNAME }),
+                ensurePlayerLevelsLoaded()
+            ]);
+            if (version !== dmReadVersion || currentDmPartner || document.getElementById('dm-overlay').style.display !== 'flex') return;
             const container = document.getElementById('dm-list');
+            if (!res?.success) {
+                container.textContent = 'DMを取得できませんでした。もう一度開いてください。';
+                return;
+            }
             container.innerHTML = '';
             const conversations = res.conversations || [];
             // 受信箱を開いたDMは確認済みとして扱う。
@@ -7398,7 +7450,7 @@ function getPswcWinnerCount(username) {
                 item.onclick = () => openDirectMessage(conversation.from, true);
                 container.appendChild(item);
             });
-            refreshDirectMessageNotifications();
+            refreshDirectMessageNotifications(res);
         }
 
         async function openDirectMessage(partner, fromInbox = false) {
@@ -7418,12 +7470,9 @@ function getPswcWinnerCount(username) {
             // 新着だけは表示後に裏で同期する。
             document.getElementById('dm-list').innerHTML = '';
             const hasCachedMessages = Object.prototype.hasOwnProperty.call(dmMessagesByPartner, partner);
-            if (fromInbox && hasCachedMessages) {
-                await refreshDirectMessages(true);
-                void refreshDirectMessages();
-            } else {
-                void refreshDirectMessages();
-            }
+            if (hasCachedMessages) await refreshDirectMessages(true);
+            if (partner !== currentDmPartner) return;
+            void refreshDirectMessages();
             document.getElementById('dm-input').focus();
         }
 
@@ -7436,16 +7485,19 @@ function getPswcWinnerCount(username) {
 
         async function refreshDirectMessages(useCachedMessages = false) {
             if (!currentDmPartner) return;
-            const partner = currentDmPartner;
-            let res = null;
-            if (useCachedMessages && Object.prototype.hasOwnProperty.call(dmMessagesByPartner, partner)) {
-                res = { success: true, messages: dmMessagesByPartner[partner] };
-            } else {
-                res = await callApi('getDirectMessages', { username: CONFIG.USERNAME, partner });
-                if (res && res.success) dmMessagesByPartner[partner] = res.messages || [];
+            const version = ++dmReadVersion;
+            const cached = useCachedMessages && Object.prototype.hasOwnProperty.call(dmMessagesByPartner, partner);
+            const [res] = await Promise.all([
+                cached ? { success: true, messages: dmMessagesByPartner[partner] }
+                       : callApi('getDirectMessages', { username: CONFIG.USERNAME, partner }),
+                ensurePlayerLevelsLoaded()
+            ]);
+            if (version !== dmReadVersion || partner !== currentDmPartner) return;
+            if (!res?.success) {
+                if (!dmMessagesByPartner[partner]) document.getElementById('dm-list').textContent = 'DMを取得できませんでした。もう一度開いてください。';
+                return;
             }
-            if (!res || !res.success || partner !== currentDmPartner) return;
-            await ensurePlayerLevelsLoaded();
+            dmMessagesByPartner[partner] = res.messages || [];
             const container = document.getElementById('dm-list');
             container.innerHTML = '';
             const messages = res.messages || [];
@@ -7505,7 +7557,7 @@ function getPswcWinnerCount(username) {
             const lastIncoming = messages.filter(m => String(m.to) === String(CONFIG.USERNAME)).pop();
             if (lastIncoming) localStorage.setItem(dmSeenKey(partner), String(new Date(lastIncoming.time).getTime()));
             container.scrollTop = container.scrollHeight;
-            refreshDirectMessageNotifications();
+            if (!cached) refreshDirectMessageNotifications();
         }
 
         async function sendDirectMessage() {
@@ -7680,6 +7732,8 @@ function getPswcWinnerCount(username) {
         }
 
         async function refreshChatNow() {
+            const loadMetadata = () => Promise.all([ensureBadgeSettingsLoaded(), ensurePlayerLevelsLoaded(), ensureUsernamesLoaded()]);
+            const metadata = document.getElementById('chat-overlay').style.display === 'flex' ? loadMetadata() : null;
             const res = await callApi('getChat', { limit: chatHistoryLimit }, 30000);
             if (!res?.success) {
                 const overlay = document.getElementById('chat-overlay');
@@ -7715,9 +7769,8 @@ function getPswcWinnerCount(username) {
             localStorage.setItem('pixel_chat_last_time', latestTime.toString());
             document.getElementById('chat-btn').classList.remove('has-notification');
 
-            await ensureBadgeSettingsLoaded();
-            await ensurePlayerLevelsLoaded();
-            await ensureUsernamesLoaded(); // 日本語・空白を含むメンションの表示判定に使用
+            await (metadata || loadMetadata());
+            if (document.getElementById('chat-overlay').style.display !== 'flex') return;
 
             const container = document.getElementById('chat-list');
             container.innerHTML = '';
@@ -13333,7 +13386,10 @@ function getPswcWinnerCount(username) {
 
         function debouncedStageSelect() {
             clearTimeout(stageSearchTimeout);
-            stageSearchTimeout = setTimeout(() => openStageSelect(), 180);
+            const version = stageListRenderVersion;
+            stageSearchTimeout = setTimeout(() => {
+                if (version === stageListRenderVersion && document.getElementById('stage-list-overlay').style.display === 'flex') openStageSelect();
+            }, 180);
         }
 
         async function publishStage() {
@@ -13432,6 +13488,9 @@ function getPswcWinnerCount(username) {
         }
 
         async function openStageSelect(forceRefresh = false, requestedPage = 0) {
+            if (document.getElementById('game-screen').style.display === 'block') return;
+            clearTimeout(stageSearchTimeout);
+            toggleOnlineUsers(false);
             document.getElementById('home-level-gauge').style.display = 'none';
             // 一覧はホーム背景を完全に覆うため、見えない星アニメーションを止めて描画負荷を減らす。
             const homeBgCanvas = document.getElementById('home-bg-canvas');
@@ -13455,10 +13514,7 @@ function getPswcWinnerCount(username) {
             filterStageType = 'all';
             currentSort = document.getElementById('sort-criteria').value;
             stageListPage = Math.max(0, Number(requestedPage) || 0);
-            // HOTバッジは、ログイン後に最初に取得した軽量データを基準に固定する。
-            if (!hotStageRankingReady) {
-                try { await ensureAllStagesForOvr(); } catch (error) { console.warn('HOTランキングの準備に失敗:', error); }
-            }
+            const hotReady = hotStageRankingReady ? null : ensureAllStagesForOvr().catch(error => console.warn('HOTランキングの準備に失敗:', error));
 
             // 一覧はサーバーで絞り込み・並び替えを行い、現在ページの100件だけ取得する。
             // 同じ条件・同じページは、手動再読み込みまで取得済みの内容を使う。
@@ -13476,10 +13532,20 @@ function getPswcWinnerCount(username) {
             let res = stageListPageCache.get(pageCacheKey);
             if (!res) {
                 container.innerHTML = '<div class="stage-list-loading">Loading...</div>';
-                res = await callApi('getPublishedPage', pageRequest);
+                try {
+                    res = await callApi('getPublishedPage', pageRequest);
+                } catch (error) {
+                    console.warn('ステージ一覧の取得失敗:', error);
+                }
                 if (renderVersion !== stageListRenderVersion) return;
+                if (!res?.success || !Array.isArray(res.stages)) {
+                    container.innerHTML = '<div class="stage-list-loading" role="alert">ステージを取得できませんでした。再読み込みしてください。</div>';
+                    return;
+                }
                 stageListPageCache.set(pageCacheKey, res);
             }
+            if (hotReady) await hotReady;
+            if (renderVersion !== stageListRenderVersion) return;
             let pageStages = (res?.stages || []).filter(s => s && s.data);
             // Pick up!／PSWCはサーバー側で先頭に差し込むため、ここで全ステージを読み込まない。
             stageListPageStages = pageStages;
@@ -13497,7 +13563,7 @@ function getPswcWinnerCount(username) {
                     s._idStr = String(s.id || s.name);
                     const hotId = String(s.id);
                     const serverHotScore = Number(s.hotScore);
-                    s._hotRank = hotStageRankById.get(hotId) || Number(s.hotRank) || 0;
+                    s._hotRank = hotStageRankById.size ? (hotStageRankById.get(hotId) || 0) : (Number(s.hotRank) || 0);
                     s._stageAwards = stageAwardsById.get(hotId) || [];
                     s._hotScore = hotStageScoreById.has(hotId)
                         ? hotStageScoreById.get(hotId)
@@ -13769,12 +13835,17 @@ function getPswcWinnerCount(username) {
                 alert('ステージ名を $ で始めることはできません。');
                 return;
             }
+            const version = stageListRenderVersion;
             const res = await callApi('renameStage', { stageId: stage.id, username: CONFIG.USERNAME, stageName: trimmedName });
-            alert(res?.message || '名前変更に失敗しました。');
             if (res?.success) {
+                stage.name = trimmedName;
                 cachedStages = null;
-                openStageSelect(true);
+                stageListPageCache.clear();
             }
+            // 通信中にプレイ開始・画面移動していたら、通知や一覧を割り込ませない。
+            if (version !== stageListRenderVersion || document.getElementById('stage-list-overlay').style.display !== 'flex') return;
+            alert(res?.message || (res?.success ? '名前を変更しました。' : '名前変更に失敗しました。'));
+            if (res?.success) openStageSelect(true, stageListPage);
         }
 
         function fillPreviewGradient(ctx, width, height, stops) {
@@ -13886,10 +13957,12 @@ function getPswcWinnerCount(username) {
             requestAnimationFrame(renderNext);
         }
 
-        function closeStageSelect() {
+        function closeStageSelect(returnHome = true) {
             // 非表示になった一覧のプレビュー描画を即時中止し、戻るボタン後の負荷を残さない。
             stageListRenderVersion++;
             document.getElementById('stage-list-overlay').style.display = 'none';
+            clearTimeout(stageSearchTimeout);
+            if (!returnHome || document.getElementById('game-screen').style.display === 'block') return;
             // メインメニューに戻る際にホーム画面の要素を再表示
             document.querySelector('h1').style.display = 'block';
             document.getElementById('subtitle').style.display = 'block';
@@ -14088,19 +14161,24 @@ function getPswcWinnerCount(username) {
         }
 
         function showIncompatibleMsg(reason) {
-            const overlay = document.getElementById('msg-overlay');
-            overlay.innerHTML = `
-                <div style="font-size:2cqw; color:#ff5252; margin-bottom:1cqh;">⛔ このバージョンでは対応していません</div>
-                <div style="font-size:1.4cqw; color:#aaa; margin-bottom:2cqh;">このステージには、現在のバージョンで未対応の要素が含まれています。<br>（${reason}）</div>
-                <button class="pixel-btn small" onclick="document.getElementById('msg-overlay').style.display='none';" style="background:#546e7a;">閉じる</button>
-            `;
-            overlay.style.display = 'flex';
-            bringOverlayToFront(overlay);
+            const message = 'このステージには、現在のバージョンで未対応の要素が含まれています。\n（' + reason + '）';
+            const dialog = document.createElement('dialog');
+            if (!dialog.showModal) return alert(message);
+            dialog.className = 'compat-warning';
+            dialog.innerHTML = '<strong>未対応のステージ</strong><p style="white-space:pre-line"></p><button class="pixel-btn small">閉じる</button>';
+            dialog.querySelector('p').textContent = message;
+            dialog.querySelector('button').onclick = () => dialog.close();
+            dialog.onclose = () => dialog.remove();
+            document.body.appendChild(dialog);
+            dialog.showModal();
         }
+
 
         function startGame(stageObj, mode = 'play', isRetry = false) {
             // ステージ一覧からのプレイ開始時、残っているプレビュー描画を中断して操作を優先する。
             stageListRenderVersion++;
+            toggleOnlineUsers(false);
+            clearTimeout(stageSearchTimeout);
             // プレイ中のRETRYなどで開始された場合、前のゲームループを確実に止める。
             // これを行わないとRetryのたびにrequestAnimationFrameが重複し、操作・描画が徐々に重くなる。
             if (gameLoopId !== null) {
@@ -14158,7 +14236,7 @@ function getPswcWinnerCount(username) {
             cachedGameCtx.imageSmoothingEnabled = false;
 
             if (mode === 'play') {
-                closeStageSelect();
+                closeStageSelect(false);
                 // 大会挑戦も元ステージのプレイ数には加算する。
                 // クリア数・通常ランキングだけは大会記録と分離される。
                 if (stageObj) {
@@ -14168,7 +14246,7 @@ function getPswcWinnerCount(username) {
                 callApi('recordAttempt', { stageId: stageObj.id || stageObj.name });
             } else if (mode === 'watch') {
                 // 観戦も通常プレイと同じ画面遷移にし、ステージ一覧を背後に残さない。
-                closeStageSelect();
+                closeStageSelect(false);
             } else {
                 document.getElementById('editor-screen').style.display = 'none';
             }
@@ -14224,14 +14302,7 @@ function getPswcWinnerCount(username) {
                 + countCheckpoints(activeBackStage);
             const faceIndicator = document.getElementById('stage-face-indicator');
             if (faceIndicator) faceIndicator.innerText = '1';
-            killerGoalTiles = [];
-            for (let y = 0; y < GRID_H; y++) {
-                for (let x = 0; x < GRID_W; x++) {
-                    if (activeStage[y] && activeStage[y][x] === 'KG') killerGoalTiles.push({ x, y });
-                }
-            }
-            killerGoalActive = killerGoalTiles.length > 0;
-            lastKillerGoalEnemyCount = -1;
+            refreshFaceGoals();
             // 既に投稿済みのVer2は、廃止後も従来のライ・アルバロとして再生する。
             const frontStageType = requestedFrontStageType;
             const backStageType = requestedBackStageType;
@@ -16871,7 +16942,19 @@ function getPswcWinnerCount(username) {
             else frontFaceRuntime = runtime;
         }
 
+        function refreshFaceGoals() {
+            killerGoalTiles = [];
+            for (let y = 0; y < GRID_H; y++) {
+                for (let x = 0; x < GRID_W; x++) {
+                    if (activeStage[y] && activeStage[y][x] === 'KG') killerGoalTiles.push({ x, y });
+                }
+            }
+            killerGoalActive = killerGoalTiles.length > 0;
+            lastKillerGoalEnemyCount = -1;
+        }
+
         function restoreActiveFaceRuntime() {
+            refreshFaceGoals();
             const runtime = isUsingBackFace ? backFaceRuntime : frontFaceRuntime;
             if (runtime) {
                 enemies = runtime.enemies || [];
@@ -16972,14 +17055,6 @@ function getPswcWinnerCount(username) {
                 applyActiveFaceStageType(true);
                 // 従来仕様どおり、ワープに入った時点の座標をそのまま反対面へ引き継ぐ。
                 // ゲート中央・左上などへの補正は行わない。
-                killerGoalTiles = [];
-                for (let y = 0; y < GRID_H; y++) {
-                    for (let x = 0; x < GRID_W; x++) {
-                        if (activeStage[y] && activeStage[y][x] === 'KG') killerGoalTiles.push({ x, y });
-                    }
-                }
-                killerGoalActive = killerGoalTiles.length > 0;
-                lastKillerGoalEnemyCount = -1;
                 // ビッグ面との往復では座標系が変わるため、換算後の現在座標から演出位置を出す。
                 playBackFaceWarpEffect(
                     Math.floor(player.x + player.w / 2),
@@ -17615,7 +17690,7 @@ function getPswcWinnerCount(username) {
 
         function handlePlayerDeath() {
             // 同一フレーム内で複数の危険物に触れても、死亡処理と画面停止は一度だけにする。
-            if (isGoalTriggered) return;
+            if (isGhostSpectatorMode || isGoalTriggered) return;
             if (isRaiAlvaroStageType(currentStageType) && raiDashFrames > 0) return;
             // タイムアタックは計時・ギミック状態を保ったまま、最後のチェックポイントへ即時復帰する。
             // チェックポイントを裏面で取った場合も、その面とステージタイプへ戻す。
@@ -18064,28 +18139,12 @@ function getPswcWinnerCount(username) {
 
             // 通常プレイでは全ゴーストを半透明で表示する。
             // 観戦では対象を通常色で常に表示し、GHOSTSがONなら他のゴーストも半透明で重ねる。
-            const activeSpectatorGhost = isGhostSpectatorMode ? getActiveSpectatorGhost() : null;
-            const canDrawNormalGhosts = !isGhostSpectatorMode && !isSolitudeStageType(currentStageType) && showGhosts;
-            if (!isCountingDown && (activeSpectatorGhost || (canDrawNormalGhosts && playbackGhosts.length > 0))) {
-                const ghostsToDraw = [];
-                if (activeSpectatorGhost) ghostsToDraw.push({ ghost:activeSpectatorGhost, alpha:1 });
-                if (isGhostSpectatorMode && showGhosts) {
-                    playbackGhosts.forEach(ghost => {
-                        const isTarget = activeSpectatorGhost
-                            && String(ghost.name) === String(activeSpectatorGhost.name)
-                            && Number(ghost.time) === Number(activeSpectatorGhost.time);
-                        if (!isTarget) ghostsToDraw.push({ ghost, alpha:.5 });
-                    });
-                } else if (!isGhostSpectatorMode && canDrawNormalGhosts) {
-                    playbackGhosts.forEach(ghost => ghostsToDraw.push({ ghost, alpha:.5 }));
-                }
-
+            if (!isGhostSpectatorMode && !isCountingDown && showGhosts && playbackGhosts.length && !isSolitudeStageType(currentStageType)) {
                 cachedGameCtx.save();
                 cachedGameCtx.font = `${ch * 0.3}px sans-serif`; // フォント設定をループの外へ
                 cachedGameCtx.textAlign = "center";
                 
-                for (let i = 0; i < ghostsToDraw.length; i++) {
-                    const ghost = ghostsToDraw[i].ghost;
+                for (const ghost of playbackGhosts) {
                     const pos = getInterpolatedGhostPosition(ghost);
                     if (!pos) continue;
                     // 4要素目がある新形式では、同じ面にいるゴーストだけを表示する。
@@ -18096,7 +18155,7 @@ function getPswcWinnerCount(username) {
                     const gy = pos[1];
                     const gf = pos[2] === 1 ? 'right' : 'left';
 
-                    cachedGameCtx.globalAlpha = ghostsToDraw[i].alpha;
+                    cachedGameCtx.globalAlpha = 0.5;
                     // ライ・アルバロステージでは、ゴーストも全員ライの専用スキンで統一する。
                     const ghostSkin = isRaiAlvaroStageType(currentStageType) ? 'rai_alvaro_stage_avatar' : (ghost.skin || 'default');
                     drawPlayer(cachedGameCtx, gx * cw, gy * ch, player.w * cw, player.h * ch, ghostSkin, true, ghost.color || 'default', ghost.customSprite, gf, ghost.name);
