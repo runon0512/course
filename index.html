@@ -33,6 +33,9 @@
         /* 2:1のゲーム画面で生じる上下の余白にも、プレイ中の背景を画面端まで連続して表示する。 */
         body[class*="stage-viewport-bg-"] { background-repeat:no-repeat; background-size:cover; background-attachment:fixed; }
         body.stage-viewport-bg-bg-clear-sky { background:linear-gradient(180deg, #35aef2 0%, #76cef8 58%, #c8efff 100%); }
+        body.stage-viewport-dream { background:linear-gradient(#192344,#df755c 52%,#ffc375 75%,#423451); }
+        body.stage-viewport-dream .container { background:var(--dream-sunrise) center/100% 100% no-repeat; }
+        body.stage-viewport-dream .clouds { display:none; }
         body.stage-viewport-bg-bg-water { background:linear-gradient(180deg, #003d6b 0%, #005580 40%, #004466 100%); }
         body.stage-viewport-bg-bg-dark { background:#000; }
         body.stage-viewport-bg-bg-volcano { background:linear-gradient(180deg, #1a0500 0%, #3d0f00 55%, #1a0500 100%); }
@@ -333,6 +336,21 @@
             pointer-events: auto;
         }
 
+        #auth-overlay.resuming > * { display:none !important; }
+        #auth-overlay.resuming::after { content:'Loading...'; color:#fff; font-size:2cqw; }
+        .inline-load-track, #auth-overlay.resuming::before {
+            display:inline-block; width:min(8em,24vw); height:.34em; margin-left:.65em;
+            background:#253647; border-radius:1em; overflow:hidden; vertical-align:middle;
+            background-image:linear-gradient(90deg,#51efbc,#8cdfff);
+            background-repeat:no-repeat; background-size:42% 100%; animation:loadSweep 1.15s ease-in-out infinite alternate;
+        }
+        #auth-overlay.resuming::before { content:''; order:1; }
+        @keyframes loadSweep { from{background-position:0% 0} to{background-position:100% 0} }
+        #practice-status { position:absolute; top:10%; left:50%; transform:translateX(-50%); z-index:2300;
+            background:#071727ed; border:1px solid #85eadf; border-radius:.55em; color:white; padding:.55em 1.1em;
+            text-align:center; pointer-events:none; font:bold clamp(10px,1.25cqw,20px) sans-serif; }
+        #practice-status progress { display:block; width:30cqw; height:.65em; margin:.4em auto 0; accent-color:#59eacc; }
+        .loading-practice #game-exit-btn, .loading-practice #game-retry-btn {display:none!important;}
         #auth-overlay .auth-box,
         #auth-overlay input,
         #auth-overlay button,
@@ -2586,6 +2604,19 @@
             box-shadow: none !important;
         }
 
+        .ny-home #home-bg-canvas { opacity:1!important; mix-blend-mode:normal; }
+        .ny-home #home-level-gauge[style*="display: block"] + #half-anniversary-banner { display:block; color:#ffe49c; background:#691d22; }
+        #ny-envelope { background:transparent; border:0; padding:0; color:#fff; text-align:center; overflow:visible; }
+        #ny-envelope::backdrop { background:#130b1bdd; }
+        #ny-envelope article { position:relative; width:min(72vw,48vh); margin:24vh auto 4vh; padding:7vh 0 4vh; background:linear-gradient(120deg,#bf232e,#82141e); border:3px solid #ffda83; }
+        #ny-envelope article:before { content:''; position:absolute; inset:0 0 auto; height:50%; background:#ed5550; clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top; animation:ny-open .5s forwards; }
+        #ny-envelope strong { position:absolute; inset:0 5% auto; padding:3vh 0; background:#fff5dc; color:#99222b; font-size:5vh; z-index:1; animation:ny-rise .65s .5s both; }
+        #ny-envelope b { display:block; font: bold 4vh serif; color:#ffdf8d; margin-bottom:1vh; }
+        @keyframes ny-open { to { transform:rotateX(180deg); opacity:0 } }
+        @keyframes ny-rise { from { opacity:0 } to { opacity:1; transform:translateY(-115%) } }
+        #shop-overlay .ny-shelf { overflow-y:auto; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:minmax(30cqh,auto); align-content:start; padding:1cqh; }
+        #shop-overlay .ny-shelf .shop-item.event-shelf-item::before { content:'新春' !important; }
+        #shop-overlay .ny-shelf .ny-bag { background:#891d26; border:2px solid #f5cf79; color:#ffe8ad; font:inherit; cursor:pointer; }
         #stage-list-overlay, #leaderboard-overlay, #chat-overlay, #dm-overlay {
             scrollbar-color: #53bb9e #101c26;
             scrollbar-width: thin;
@@ -2632,7 +2663,7 @@
         <!-- 添付ステージの取得・準備中は、誤操作を防ぐため画面全体をロックする。 -->
         <div id="attached-stage-loading-overlay" role="status" aria-live="polite" aria-busy="true">
             <div class="attached-stage-loading-box">
-                <span class="attached-stage-loading-spinner" aria-hidden="true"></span>
+                <span class="inline-load-track" aria-hidden="true"></span>
                 <span class="attached-stage-loading-label"></span>
             </div>
         </div>
@@ -2808,6 +2839,9 @@
             <span class="cursive-font" style="text-transform: none;">Pixel Stages</span>
         </h1>
         <div id="subtitle" class="cursive-font" style="position: absolute; top: 22cqh; left: 0; width: 100%; text-align: center; font-size: 3.5cqw; color: var(--secondary-color); z-index: 5; opacity: 0.9; display: none;">Season 3 ~Multiverse~</div>
+        <div id="practice-status" hidden role="status">読み込み中に練習できます
+            <progress max="5" aria-label="初期読み込み"></progress>
+        </div>
         <div id="home-sync-status" style="position:absolute; top:50%; left:0; width:100%; transform:translateY(-50%); text-align:center; color:#aeefff; font-size:1.35cqw; z-index:6; display:none; text-shadow:0 0 .7cqw #00bfff;">
             <div>データを読み込み中... <span id="home-sync-percent">0%</span></div>
             <div style="width:26cqw; height:1.1cqh; margin:.7cqh auto 0; border:.12cqw solid #73e8ff; background:rgba(0,8,24,.8); box-shadow:0 0 .7cqw rgba(70,220,255,.35);"><div id="home-sync-gauge" style="height:100%; width:0%; background:linear-gradient(90deg,#56ffd4,#62bfff); transition:width .12s linear;"></div></div>
@@ -3255,12 +3289,14 @@
             <h2 id="login-bonus-title" style="font-size: 3.5cqw; color: #ffd700; margin-bottom: 1cqh; text-shadow: 0 0 10px rgba(255,215,0,0.5);">DAILY LOGIN BONUS</h2>
             <p id="login-bonus-description" style="font-size: 1.3cqw; color: #aaa; margin: 0 0 3cqh 0;">毎日ログインしてゴールドを獲得しよう！</p>
             
+            <dialog id="ny-envelope"><article><strong>77,777G</strong><b>御年玉</b>アンリ・リノ・メグミより</article><button class="pixel-btn small" onclick="this.closest('dialog').close()">ありがとう！</button></dialog>
             <div class="calendar-container" id="login-bonus-calendar">
                 <!-- 動的に生成 -->
             </div>
             
             <div style="display: flex; gap: 2cqw; justify-content: center; width: 100%; margin-top: 2cqh;">
                 <button id="claim-bonus-btn" class="pixel-btn" style="background: linear-gradient(45deg, #ffd700, #ff9800); color: #000; border-color: #fff; width: 25cqw; font-size: 1.8cqw; display: none;" onclick="claimDailyBonus()">受け取る</button>
+                <button id="ny-fortune" class="pixel-btn small" style="display:none;background:#912129" onclick="drawNewYearFortune(this)">おみくじ</button>
                 <button class="pixel-btn small" onclick="closeLoginBonus()" style="background: #546e7a;">閉じる</button>
             </div>
         </div>
@@ -3401,6 +3437,7 @@
                         <option value="autorun">🏃 オートラン</option>
                         <option id="stage-type-option-small" value="small" disabled hidden>🔎 スモール</option>
                         <option id="stage-type-option-sky" value="sky" disabled hidden>☁️ スカイ</option>
+                        <option id="stage-type-option-dream" value="dream" disabled hidden>初夢</option>
                         <option id="stage-type-option-highspeed" value="highspeed" disabled hidden>⚡ ハイスピード</option>
                         <option id="stage-type-option-big" value="big" disabled hidden>⬛ ビッグ</option>
                         <option id="stage-type-option-hard" value="hard" disabled hidden>💀 ハード</option>
@@ -3449,6 +3486,11 @@
                     <div class="tool-btn rank-common" onclick="setTool('^N', this)" title="ONEWAY UP"><canvas id="icon-uow" class="tool-canvas"></canvas></div>
                     <div class="tool-btn rank-common" onclick="setTool('C', this)" title="CHECKPOINT"><canvas id="icon-C" class="tool-canvas"></canvas></div>
                     <div class="tool-btn rank-legendary" id="btn-tool-PP" onclick="setTool('PP', this)" title="CRACKER BLOCK" style="display:none;"><canvas id="icon-PP" class="tool-canvas"></canvas></div>
+                    <div class="tool-btn rank-legendary" id="btn-tool-NYM" onclick="setTool('NYM', this)" title="もちブロック" style="display:none;"><canvas id="icon-NYM" class="tool-canvas"></canvas></div>
+                    <div class="tool-btn rank-legendary" id="btn-tool-NYD" onclick="setTool('NYD', this)" title="だるま" style="display:none;"><canvas id="icon-NYD" class="tool-canvas"></canvas></div>
+                    <div class="tool-btn rank-legendary" id="btn-tool-NYT" onclick="setTool('NYT', this)" title="鳥居" style="display:none;"><canvas id="icon-NYT" class="tool-canvas"></canvas></div>
+                    <div class="tool-btn rank-legendary" id="btn-tool-NYF" onclick="setTool('NYF', this)" title="花火ブロック" style="display:none;"><canvas id="icon-NYF" class="tool-canvas"></canvas></div>
+                    <div class="tool-btn rank-legendary" id="btn-tool-NYK" onclick="setTool('NYK', this)" title="鏡餅" style="display:none;"><canvas id="icon-NYK" class="tool-canvas"></canvas></div>
                     <div class="tool-btn rank-legendary" id="btn-tool-TP" onclick="setTool('TP', this)" title="TRAP BLOCK" style="display:none;"><canvas id="icon-TP" class="tool-canvas"></canvas></div>
                     <div class="tool-btn rank-common" id="btn-tool-q" onclick="setTool('q', this)" title="BLUE SPIKE"><canvas id="icon-q" class="tool-canvas"></canvas></div>
                     <div class="tool-btn rank-common" id="btn-tool-k" onclick="setTool('k', this)" title="RED SPIKE"><canvas id="icon-k" class="tool-canvas"></canvas></div>
@@ -3621,10 +3663,10 @@
         const CONFIG = {
             // GASの「デプロイ」→「新しいデプロイ」で発行されたWebアプリURLをここに貼り付ける（メモ用）
             // google.script.run を使う場合は空でも動作します
-            DEPLOY_URL: "https://script.google.com/macros/s/AKfycbyZ7Z_rGfaLlS4CQBe6fdiwnyqWOKFBi17MkGYFfdRxZwNMzx0uLqd2s43bpmBR8Tsh/exec",
+            DEPLOY_URL: "https://script.google.com/macros/s/AKfycbwHyisBB9PQBo-UHFnvIsR2JX5C0-ylUE89KfocDLLKBkh9eq81tXZEUf7qqMdYofwu/exec",
             IS_LOGGED_IN: false,
             USERNAME: "",
-            VERSION: "3.12.2R"
+            VERSION: "3.13.1 新春SP"
         };
         const NEW_VERSION_URL = "https://scratch.mit.edu/projects/1331690710";
         let userGold = 0;
@@ -3855,6 +3897,11 @@ function getPswcWinnerCount(username) {
             'KG': { title: 'キラーゴール', text: '紫の特殊ゴールです。すべてのチェックポイントを取り、ボスを含む敵を全滅させるまで開きません。' },
             'K': { title: 'スパイク', text: '触れるとプレイヤーがやられる危険なトゲです。' },
             'PP': { title: 'クラッカーブロック', text: '通常ブロックと同じ足場です。上に乗った瞬間だけ、0.5周年を祝うクラッカー音が鳴ります。' },
+            NYM: { title:'もちブロック', text:'踏むと伸びて高く跳ねます。' },
+            NYD: { title:'だるま', text:'踏むと小さくなり、3回で倒せます。' },
+            NYT: { title:'鳥居', text:'通過すると上下の重力が反転します。' },
+            NYF: { title:'花火ブロック', text:'上に乗ると花火が開きます。' },
+            NYK: { title:'鏡餅', text:'1回乗ると下段だけが残ります。30Fの保護が終わった後、もう一度乗ると消えます。' },
             'RE': { title: 'R/B敵', text: 'Rのときは左、Bのときは右へ進み続ける敵です。壁に当たっても勝手に反転しません。' },
             'TP': { title: 'トラップブロック', text: '1秒ごとに棘が突出・収納されます。突出アニメーション中は安全で、収納アニメーションは前半だけ攻撃判定が残ります。' },
             'M': { title: '敵', text: '動く敵キャラクターです。ぶつかると死亡します。' },
@@ -3941,6 +3988,7 @@ function getPswcWinnerCount(username) {
             { type: 'moon', title: 'ムーン', text: '重力が通常の半分になるステージです。敵にも影響します。' },
             { type: 'beach', title: 'ビーチ', text: '下半分が水、上側が地上のステージです。噴火制御機で水位を変えられます。' },
             { type: 'sky', title: 'スカイ', text: '空中でも何度でもジャンプできます。空中ジャンプの高さは前回の60%になり、着地で戻ります。' },
+            {type:'dream',title:'初夢',text:'ジャンプは1回。自分も敵も上昇中は通常の重力、降下中は通常の1/6の重力になります。'},
             { type: 'highspeed', title: 'ハイスピード', text: 'プレイヤーの移動速度が通常の3倍になる高速ステージです。' },
             { type: 'rai_alvaro', title: 'ライ・アルバロ', text: '専用スキンになり、移動速度上昇と雷ダッシュが使えるステージです。' }
         ];
@@ -3951,7 +3999,7 @@ function getPswcWinnerCount(username) {
         let bigStageActive = false;
         let bigStagePair = false;
         const BIG_SINGLE_TILES = new Set([
-            'S', 'M', 'RE', 'IE', 'j', 'e', 'WCN', 'LF',
+            'S', 'M', 'RE', 'NYD', 'IE', 'j', 'e', 'WCN', 'LF',
             'PB', 'WB', 'BL', 'HS', 'HM', 'DM'
         ]);
         // ビッグの2x2展開後に、元の1マスを一意に示す左上座標を返す。
@@ -4390,8 +4438,8 @@ function getPswcWinnerCount(username) {
                     ...ghost,
                     frames: Array.isArray(ghost.ghost)
                         ? ghost.ghost.map(pos => Array.isArray(pos)
-                            ? [pos[0], pos[1], pos[2] === 1 || pos[2] === 'right' ? 1 : 0, pos[3] === 1 || pos[3] === true ? 1 : 0]
-                            : [pos.x, pos.y, pos.f === 'right' ? 1 : 0, pos.face ? 1 : 0])
+                            ? [pos[0], pos[1], pos[2] === 1 || pos[2] === 'right' ? 1 : 0, pos[3] === 1 || pos[3] === true ? 1 : 0, pos[4] === 1 ? 1 : 0]
+                            : [pos.x, pos.y, pos.f === 'right' ? 1 : 0, pos.face ? 1 : 0, pos.inverted ? 1 : 0])
                         : []
                 }));
             preloadedGhostCache.set(stageObj, { leaderboard, ghosts });
@@ -4519,6 +4567,56 @@ function getPswcWinnerCount(username) {
             } catch (_) {}
         }
 
+        function createDaruma(x,y) {
+            return {x,y,vx:-.04,vy:0,size:.9,dead:false,isDaruma:true,onSwitch:false,onGround:false,hp:30,maxHp:30,hitCooldown:0};
+        }
+        const kagamiProtectedUntil = new Map();
+        function stepFestivalFloor() {
+            const span = bigStageActive ? 2 : 1;
+            const feet = player.y + player.h;
+            // 接地フラグの瞬断やBIG内のセル移動は、新しい着地に数えない。
+            if (player.nyFloor != null) {
+                const top = Math.floor(player.nyFloor / GRID_W);
+                const left = player.nyFloor % GRID_W;
+                const surface = activeStage[top]?.[left] === 'NYK1' ? top + span/2 : top;
+                if (!player.reverseGravity && Math.abs(feet-surface) < .12 &&
+                    player.x+player.w > left && player.x < left+span) return;
+                player.nyFloor = null;
+            }
+            if (!player.onGround || player.reverseGravity) return;
+            const y = Math.floor(feet+.025);
+            const x = Math.floor(player.x+player.w/2);
+            const tile = activeStage[y]?.[x];
+            if (typeof tile !== 'string' || !tile.startsWith('NY')) return;
+            const key = (y-y%span)*GRID_W + x-x%span;
+            player.nyFloor = key;
+            if (tile === 'NYM') {
+                player.vy = -.48;
+                player.onGround = false;
+                player.mochiStretch = {x,y,until:frameCount+14};
+            } else if (tile === 'NYK' || tile === 'NYK1') {
+                const ox = x-x%span, oy = y-y%span;
+                const id = (isUsingBackFace ? 'back:' : 'front:') + key;
+                if (tile === 'NYK') {
+                    kagamiProtectedUntil.set(id,frameCount + 30);
+                    player.onGround = false;
+                } else {
+                    if (frameCount < (kagamiProtectedUntil.get(id) || 0)) return;
+                    kagamiProtectedUntil.delete(id);
+                    player.onGround = false;
+                }
+                for(let j=oy;j<oy+span;j++) for(let i=ox;i<ox+span;i++)
+                    if(activeStage[j]?.[i] === tile) activeStage[j][i] = tile === 'NYK' ? 'NYK1' : null;
+                updateStageCache();
+            } else if (tile === 'NYF') {
+                for (let i=0;i<32;i++) {
+                    const angle = i*Math.PI/16, speed = i%2 ? .09 : .055;
+                    crackerConfetti.push({x:x+.5,y:y-1.8,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+                        gravity:.0015,life:42,maxLife:42,color:i%2?'#ffc657':'#ff477d',rotation:angle,spin:.03,face:isUsingBackFace?1:0});
+                }
+                if (crackerConfetti.length>280) crackerConfetti.splice(0,crackerConfetti.length-280);
+            }
+        }
         function updateCrackerBlockStep() {
             if (!player.onGround || !Array.isArray(activeStage)) {
                 player.crackerTileKey = null;
@@ -5094,6 +5192,12 @@ function getPswcWinnerCount(username) {
             'light_floor': { name: 'LIGHT FLOOR', price: 50, isES: true, isBlockSet: true, sprite: null },
             'trap_block': { name: 'TRAP BLOCK', price: 50, isES: true, isBlockSet: true, sprite: null },
             'cracker_block': { name: 'CRACKER BLOCK', price: 0, isBlockSet: true, sprite: null },
+            NYM: {name:'もちブロック',price:25000,isBlockSet:true,sprite:null},
+            NYD: {name:'だるま',price:25000,isBlockSet:true,sprite:null},
+            NYT: {name:'鳥居',price:25000,isBlockSet:true,sprite:null},
+            NYF: {name:'花火ブロック',price:25000,isBlockSet:true,sprite:null},
+            NYK: {name:'鏡餅',price:25000,isBlockSet:true,sprite:null},
+            dream_stage:{name:'初夢',price:30000,isBlockSet:true,isStageType:true,sprite:null},
             'rb_enemy': { name: 'R/B ENEMY', price: 0, isBlockSet: true, sprite: null },
             'rai_alvaro_stage': { name: 'RAI ALVARO STAGE', price: 50, isStageType: true, isCollab: true, isES: true, sprite: null },
             // ステージ購入の特典スキン。単独ではショップに並べず、ロッカーでのみ選択できる。
@@ -5369,7 +5473,7 @@ function getPswcWinnerCount(username) {
                     if(['W', 'TW', 'L', 'U', 'd', 'J', 'LM', 'CA', 'EC', 'WG', 'FL', 'BH', 'WH', 'TP'].includes(type)) {
                         dynamicTiles.push({x, y, type, big: bigStageActive});
                     } else {
-                        drawTile(stageCacheCtx, drawX, drawY, drawCW, drawCH, type, 0);
+                        drawTile(stageCacheCtx, drawX, drawY, drawCW, drawCH, type, 0, currentStageType, true, activeStage[y-1]?.[x]);
                     }
                 }
             }
@@ -5393,7 +5497,11 @@ function getPswcWinnerCount(username) {
             const ch = stageCacheCanvas.height / GRID_H;
             stageCacheCtx.clearRect(x * cw, y * ch, cw, ch);
             const type = activeStage[y] ? activeStage[y][x] : null;
-            if (type) drawTile(stageCacheCtx, x, y, cw, ch, type, 0);
+            if (type) drawTile(stageCacheCtx, x, y, cw, ch, type, 0, currentStageType, true, activeStage[y-1]?.[x]);
+            if (activeStage[y+1]?.[x] === 'NYT') {
+                stageCacheCtx.clearRect(x*cw,(y+1)*ch,cw,ch);
+                drawTile(stageCacheCtx,x,y+1,cw,ch,'NYT',0,currentStageType,true,type);
+            }
         }
 
         /**
@@ -5472,7 +5580,8 @@ function getPswcWinnerCount(username) {
         // API通信そのものには連動させないため、定期通信・裏読み込みでは表示されない。
         const loadingTextPattern = /(読み込み中|再読み込み中|LOADING|確認しています)/i;
         function addInlineLoadingSpinner(element) {
-            if (!(element instanceof Element) || element.querySelector(':scope > .inline-loading-spinner')) return;
+            if (!(element instanceof Element) || element.querySelector(':scope > .inline-load-track')) return;
+            if (element.closest('#home-sync-status,#practice-status,script,style,textarea,select')) return;
             const textNodes = Array.from(element.childNodes).filter(node => node.nodeType === Node.TEXT_NODE);
             const directText = textNodes.map(node => node.textContent).join('');
             if (!loadingTextPattern.test(directText)) return;
@@ -5481,7 +5590,7 @@ function getPswcWinnerCount(username) {
                 if (loadingTextPattern.test(node.textContent)) node.textContent = 'Loading...';
             });
             const spinner = document.createElement('span');
-            spinner.className = 'inline-loading-spinner';
+            spinner.className = 'inline-load-track';
             spinner.setAttribute('aria-hidden', 'true');
             element.appendChild(spinner);
         }
@@ -5529,6 +5638,53 @@ function getPswcWinnerCount(username) {
 
         // --- ホーム画面の動的背景エフェクト ---
         let homeBgAnimationId = null;
+        let sunrisePixels = null;
+        function drawFirstSunrise(ctx,w,h) {
+            if (!sunrisePixels) {
+                const art = document.createElement('canvas');
+                art.width = 192; art.height = 96;
+                const p = art.getContext('2d');
+                const box = (c,x,y,width,height) => { p.fillStyle=c; p.fillRect(x,y,width,height); };
+                const bands = ['#242045','#393262','#5c4079','#884b7d','#b95775','#db6569','#fa805f','#ff9c60','#ffbc72','#ffdb92','#ffa95c','#e86f5b'];
+                bands.forEach((c,i)=>box(c,0,i*6,192,6));
+                const disk = (r,c) => {
+                    for (let y=-r;y<=r;y++) {
+                        const dx = Math.floor(Math.sqrt(r*r-y*y));
+                        box(c,132-dx,50+y,dx*2+1,1);
+                    }
+                };
+                disk(19,'#ffad60'); disk(16,'#ffda83'); disk(14,'#fff4bf');
+                for(const [x,y,l] of [[6,30,30],[28,27,15],[10,54,38],[100,41,24],[139,48,39],[162,31,23],[121,58,55]]) {
+                    box('#ffd398',x,y,l,1); box('#ffb076',x+5,y-2,Math.floor(l*.55),2);
+                }
+                for(const [x,y] of [[13,11],[49,20],[73,8],[111,16],[174,9],[152,24]]) {
+                    box('#ffe0bd',x-1,y,3,1); box('#ffe0bd',x,y-1,1,3);
+                }
+                // 山のない水平線と、朝日の反射。
+                box('#ffdf98',0,71,192,1);
+                box('#524071',0,72,192,24);
+                for(let y=72;y<96;y++){
+                    const dx = 4+(y*17)%13;
+                    box(y%3?'#e57d75':'#ffc481',132-dx,y,dx*2,1);
+                    if(y%2) box('#ffe19b',125+y%7,y,10,1);
+                    for(let i=0;i<5;i++) box('#80608e',(y*31+i*43)%192,y,4+i,1);
+                }
+                sunrisePixels = art;
+            }
+            ctx.save();
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(sunrisePixels,0,0,w,h);
+            ctx.restore();
+        }
+        function prepareDreamSunrise() {
+            const style = document.documentElement.style;
+            if (style.getPropertyValue('--dream-sunrise')) return;
+            const canvas = document.createElement('canvas');
+            canvas.width = 1600; canvas.height = 800;
+            drawFirstSunrise(canvas.getContext('2d'),canvas.width,canvas.height);
+            style.setProperty('--dream-sunrise','url('+canvas.toDataURL()+')');
+        }
+
         function startHomeBackgroundEffect() {
             const canvas = document.getElementById('home-bg-canvas');
             if (!canvas) return;
@@ -5537,6 +5693,12 @@ function getPswcWinnerCount(username) {
             canvas.width = container.clientWidth;
             canvas.height = container.clientHeight;
 
+            if (isNewYearWeek()) {
+                if (homeBgAnimationId) cancelAnimationFrame(homeBgAnimationId);
+                homeBgAnimationId = null;
+                drawFirstSunrise(ctx,canvas.width,canvas.height);
+                return;
+            }
             const starCount = 100;
             const stars = Array(starCount).fill().map(() => ({
                 x: Math.random() * canvas.width,
@@ -5654,28 +5816,43 @@ function getPswcWinnerCount(username) {
         const AUTH_SESSION_COOKIE = 'pixel_stages_session';
         const AUTH_SESSION_STORAGE_KEY = 'pixel_stages_session_token';
         let activeSessionToken = '';
+        function tabSessionToken() {
+            try { return sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY) || ''; }
+            catch { return ''; }
+        }
+        function saveLoginToken(token, remember) {
+            clearAuthSessionCookie();
+            if (!token) return;
+            if (remember) setAuthSessionCookie(token);
+            else try { sessionStorage.setItem(AUTH_SESSION_STORAGE_KEY, token); } catch {}
+        }
         let openTutorialAfterRegistration = false;
         let authRequestInFlight = false;
 
         function setAuthSessionCookie(token) {
             const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toUTCString();
             const secure = location.protocol === 'https:' ? '; Secure' : '';
-            document.cookie = `${AUTH_SESSION_COOKIE}=${encodeURIComponent(token)}; expires=${expires}; path=/; SameSite=Strict${secure}`;
+            try { document.cookie = `${AUTH_SESSION_COOKIE}=${encodeURIComponent(token)}; expires=${expires}; path=/; SameSite=Strict${secure}`; } catch {}
             // file:// などCookieを保持できない起動方法でも、パスワードではない期限付きトークンだけを保持する。
             try { localStorage.setItem(AUTH_SESSION_STORAGE_KEY, token); } catch (e) { /* Cookieのみで継続 */ }
         }
 
         function getAuthSessionCookie() {
             const prefix = `${AUTH_SESSION_COOKIE}=`;
-            const entry = document.cookie.split('; ').find(cookie => cookie.startsWith(prefix));
-            if (entry) return decodeURIComponent(entry.slice(prefix.length));
+            try {
+                const entry = document.cookie.split('; ').find(cookie => cookie.startsWith(prefix));
+                if (entry) return decodeURIComponent(entry.slice(prefix.length));
+            } catch {}
             try { return localStorage.getItem(AUTH_SESSION_STORAGE_KEY) || ''; } catch (e) { return ''; }
         }
 
         function clearAuthSessionCookie() {
-            document.cookie = `${AUTH_SESSION_COOKIE}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Strict`;
+            try { document.cookie = `${AUTH_SESSION_COOKIE}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Strict`; } catch {}
+            try { sessionStorage.removeItem(AUTH_SESSION_STORAGE_KEY); } catch {}
             try { localStorage.removeItem(AUTH_SESSION_STORAGE_KEY); } catch (e) { /* 無視 */ }
         }
+
+        if (tabSessionToken() || getAuthSessionCookie()) document.getElementById('auth-overlay').classList.add('resuming');
 
         function setAutoLoginInputState(isLoading) {
             const usernameInput = document.getElementById('username');
@@ -5698,8 +5875,7 @@ function getPswcWinnerCount(username) {
 
         function acceptAuthLoginResult(res, remember, fromRegistration) {
             activeSessionToken = res.sessionToken || '';
-            if (remember && activeSessionToken) setAuthSessionCookie(activeSessionToken);
-            else clearAuthSessionCookie();
+            saveLoginToken(activeSessionToken, remember);
             // 旧バージョンが保存した認証情報を消去する。
             localStorage.removeItem('pixel_stages_user');
             localStorage.removeItem('pixel_stages_pass');
@@ -6029,6 +6205,15 @@ function getPswcWinnerCount(username) {
             ],
             purchaseLines: ['「あ、ありがとうございます……！ 大切に、使ってくださいね。」', '「えへへ……とても、いい選択だと思います。」', '「これで準備も……ばっちりですね。応援しています。」']
         }];
+        const newYearGoods = ['NYM', 'NYD', 'NYT', 'NYF', 'NYK', 'dream_stage'];
+        SHOPKEEPERS.forEach((keeper,i)=>{
+            const color = ['#b62742','#087f79','#693b88'][i];
+            const robe = ['   RRWWRRWWRR   ','  R*RRRWWRRR*R  ',' RRRRWWRRWWRRRR ',' R*RGGGGGGGGR*R ',' RRRRR*RRRRRRRR ','   R*RRRRR*RR   ','   RRRR*RRRRR   '];
+            const sprite = keeper.sprite.slice(0,9).map(row=>row.slice()).concat(robe.map(row=>Array.from(row,c=>({R:color,W:'#fff5e4',G:'#e6a039','*':'#ffd6af'}[c]||null))));
+            const id = 'kimono_'+keeper.id;
+            SKINS[id] = {name:keeper.name+'・晴れ着',price:25000,sprite};
+            newYearGoods.push(id);
+        });
         let activeShopkeeper = null;
         let lastShopkeeperLine = -1;
 
@@ -6046,7 +6231,7 @@ function getPswcWinnerCount(username) {
             if (canvas && keeper?.sprite) {
                 const ctx = canvas.getContext('2d');
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                drawPlayer(ctx, 0, 0, canvas.width, canvas.height, 'custom', false, 'default', keeper.sprite);
+                drawPlayer(ctx, 0, 0, canvas.width, canvas.height, 'custom', false, 'default', isNewYearWeek() ? SKINS['kimono_'+keeper.id].sprite : keeper.sprite);
                 canvas.style.display = 'block';
                 if (placeholder) placeholder.style.display = 'none';
             }
@@ -6079,7 +6264,8 @@ function getPswcWinnerCount(username) {
         }
 
         async function openShop(preserveShopkeeperLine = false, section = activeShopSection) {
-            const anniversaryShopOpen = isHalfAnniversaryShopPeriod();
+            const festive = isNewYearWeek();
+            const anniversaryShopOpen = festive || isHalfAnniversaryShopPeriod();
             activeShopSection = ['daily', 'event', 'trade'].includes(section) ? section : 'daily';
             if (activeShopSection === 'event' && !anniversaryShopOpen) activeShopSection = 'daily';
             const isDaily = activeShopSection === 'daily';
@@ -6093,13 +6279,16 @@ function getPswcWinnerCount(username) {
             document.getElementById('trade-shop-interior').style.display = isTrade ? 'flex' : 'none';
             document.querySelectorAll('[data-shop-section]').forEach(button => {
                 if (button.dataset.shopSection === 'event') button.style.display = anniversaryShopOpen ? '' : 'none';
+                if (button.dataset.shopSection === 'event') button.textContent = festive ? '新春祭' : '0.5周年';
                 button.classList.toggle('active', button.dataset.shopSection === activeShopSection);
             });
-            overlay.querySelector('.daily-shop-sign').innerText = isDaily ? 'DAILY SHOP' : (isEvent ? '0.5 ANNIVERSARY' : 'TRADE MARKET');
+            overlay.querySelector('.daily-shop-sign').innerText = isDaily ? 'DAILY SHOP' : (isEvent ? (festive ? '新春祭' : '0.5 ANNIVERSARY') : 'TRADE MARKET');
             overlay.querySelector('.daily-shop-subtitle').innerText = isDaily
                 ? '本日の入荷品　—　毎日0:00（JST）更新'
-                : (isEvent ? '11/17〜11/20　0.5周年記念ショップ 開催中' : '全プレイヤー共通のAS相場');
+                : (isEvent ? festive ? '1/1〜1/7　新春限定ショップ' : '11/17〜11/20　0.5周年記念ショップ 開催中' : '全プレイヤー共通のAS相場');
             if (isEvent) {
+                overlay.querySelector('.event-shop-empty').textContent = festive ? '迎春　｜　2027' : '0.5 ANNIVERSARY';
+                overlay.querySelector('.event-shop-header > span').textContent = festive ? '新春限定商品棚' : '0.5周年限定商品棚';
                 renderEventShop();
                 return;
             }
@@ -6131,7 +6320,7 @@ function getPswcWinnerCount(username) {
             }
         }
 
-        function completeLogin(res, delay = 1000) {
+        function completeLogin(res, delay = 1000, initialData = null) {
             setTimeout(() => {
                 CONFIG.IS_LOGGED_IN = true;
                 CONFIG.USERNAME = res.username;
@@ -6184,8 +6373,8 @@ function getPswcWinnerCount(username) {
                     openTutorialAfterRegistration = false;
                     setTimeout(() => openTutorial(true), 180);
                 }
-                startHomeSyncUI();
-                preloadAllData(res.username, res.loginBonusHistory)
+                if (!initialData) startHomeSyncUI();
+                preloadAllData(res.username, res.loginBonusHistory, initialData)
                     .catch(error => console.error('初期データ同期エラー:', error))
                     .finally(() => {
                         finishHomeSyncUI();
@@ -6198,33 +6387,83 @@ function getPswcWinnerCount(username) {
             }, delay);
         }
 
-        async function resumeLoginFromCookie() {
-            const token = getAuthSessionCookie();
-            if (!token) return;
+        let loadingPractice = false;
+        let practiceRestart = null;
+        function stopLoadingPractice() {
+            if (!loadingPractice) return;
+            loadingPractice = false;
+            clearTimeout(practiceRestart);
+            if (gameLoopId !== null) cancelAnimationFrame(gameLoopId);
+            gameLoopId = null;
+            document.body.classList.remove('loading-practice');
+            document.getElementById('practice-status').hidden = true;
+            document.getElementById('game-screen').style.display = 'none';
+            hideGameplayControlsForResult();
+            clearViewportStageBackground();
+            setMobileGameViewportLock(false);
+            resetGameGridSize();
+            keys = {};
+            pendingJumpPress = pendingSpecialPress = false;
+            currentGhostData = [];
+            isGoalTriggered = false;
+            document.querySelector('h1').style.display = 'block';
+            document.getElementById('home-character-canvas').style.display = 'block';
+            document.getElementById('home-bg-canvas').style.display = 'block';
+            const container = document.querySelector('.container');
+            container.classList.remove('bg-clear-sky');
+            container.classList.add('bg-city');
+            startHomeBackgroundEffect();
+        }
+
+        async function resumeLoginFromCookie(token) {
+            const overlay = document.getElementById('auth-overlay');
+            overlay.classList.add('resuming');
             const msg = document.getElementById('auth-msg');
             let resumed = false;
             setAutoLoginInputState(true);
             msg.style.color = '#fff';
-            msg.innerText = 'Loading...';
+            const status = document.getElementById('practice-status');
+            const progress = status.querySelector('progress');
+            progress.removeAttribute('value');
             try {
-                const res = await callApi('resumeSession', { sessionToken: token });
+                const session = callApi('resumeSession', { sessionToken: token });
+                try {
+                    loadingPractice = true;
+                    document.body.classList.add('loading-practice');
+                    status.hidden = false;
+                    startGame(NEW_PLAYER_TUTORIAL_STAGE, 'tutorial');
+                    overlay.style.display = 'none';
+                } catch (error) {
+                    console.warn('練習ステージを開始できませんでした', error);
+                    stopLoadingPractice();
+                }
+                const res = await session;
                 if (res?.success) {
-                    resumed = true;
                     activeSessionToken = token;
-                    // 自動ログイン専用の確認画面は出さず、認証完了後すぐ通常のロードへ進む。
-                    completeLogin(res, 0);
+                    let done = 1;
+                    progress.value = done;
+                    const data = await fetchHomeData(res.username, () => { progress.value = ++done; });
+                    stopLoadingPractice();
+                    completeLogin(res, 0, data);
+                    resumed = true;
                     return;
                 }
-                clearAuthSessionCookie();
+                // 一時的な通信エラーなら次の更新でも復帰を試す。
+                if (/期限が切れ|BANされ|ユーザーが見つかりません/.test(String(res?.message || ''))) clearAuthSessionCookie();
                 msg.style.color = 'var(--secondary-color)';
                 msg.innerText = apiMessageText(res?.message, '自動ログインに失敗しました。');
             } catch (error) {
-                clearAuthSessionCookie();
                 msg.style.color = 'var(--secondary-color)';
                 msg.innerText = '自動ログインに失敗しました。';
             } finally {
                 // 成功時は画面遷移するため維持し、失敗時だけ通常入力へ戻す。
-                if (!resumed) setAutoLoginInputState(false);
+                if (!resumed) {
+                    stopLoadingPractice();
+                    activeSessionToken = '';
+                    overlay.style.display = 'flex';
+                    overlay.classList.remove('resuming');
+                    setAutoLoginInputState(false);
+                }
             }
         }
 
@@ -6232,6 +6471,24 @@ function getPswcWinnerCount(username) {
             const container = document.getElementById('event-shop-container');
             if (!container) return;
             container.innerHTML = '';
+            container.classList.toggle('ny-shelf', isNewYearWeek());
+            if (isNewYearWeek()) {
+                const pool = newYearGoods.filter(id=>!purchasedSkins.includes(id));
+                const bag = document.createElement('button');
+                bag.className = 'ny-bag';
+                bag.textContent = pool.length ? '福袋　20,000G ｜ 未所持の新春商品から1個' : '福袋　全商品獲得済み';
+                bag.disabled = !pool.length;
+                bag.onclick = async () => {
+                    if (!isNewYearWeek() || !confirm('20,000Gで福袋を開けますか？')) return;
+                    const id = pool[Math.floor(Math.random()*pool.length)];
+                    await buyItem(id,20000,bag);
+                    if (purchasedSkins.includes(id)) alert('福袋から「'+SKINS[id].name+'」を獲得！');
+                };
+                container.appendChild(bag);
+                for (const id of newYearGoods) createShopItem(container,id,SKINS[id],purchasedSkins.includes(id),false,
+                    e=>buyItem(id,SKINS[id].price,e.currentTarget));
+                return;
+            }
             if (!isHalfAnniversaryShopPeriod()) {
                 container.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#ffe2f1;">0.5周年記念ショップは11/17〜11/20限定です。</div>';
                 return;
@@ -6305,7 +6562,11 @@ function getPswcWinnerCount(username) {
             canvas.width = 64; canvas.height = 64;
             const ctx = canvas.getContext('2d');
 
-            if (data.isStageType && id === 'volcano_stage') {
+            if (id === 'dream_stage') {
+                ctx.fillStyle='#31214a'; ctx.fillRect(0,0,64,64);
+                ctx.fillStyle='#ffe398'; ctx.beginPath();ctx.arc(32,32,20,0,Math.PI*2);ctx.fill();
+                ctx.fillStyle='#31214a'; ctx.beginPath();ctx.arc(40,25,18,0,Math.PI*2);ctx.fill();
+            } else if (data.isStageType && id === 'volcano_stage') {
                 // 火山ステージ: 溶岩っぽいミニプレビューを描画
                 const grad = ctx.createLinearGradient(0, 0, 0, 64);
                 grad.addColorStop(0, '#1a0500');
@@ -6437,6 +6698,7 @@ function getPswcWinnerCount(username) {
                 if (id === 'trap_block') previewType = 'TP';
                 if (id === 'cracker_block') previewType = 'PP';
                 if (id === 'rb_enemy') previewType = 'RE';
+                if (id.startsWith('NY')) previewType = id;
                 drawTile(ctx, 0, 0, 64, 64, previewType, previewType === 'TP' ? .5 : 0);
             } else {
                 drawPlayer(ctx, 0, 0, 64, 64, id, false, 'default', customSpriteStore[id]);
@@ -6470,6 +6732,12 @@ function getPswcWinnerCount(username) {
         function closeShop() { document.getElementById('shop-overlay').style.display = 'none'; }
 
         async function buyItem(id, price, btn, currency = 'gold') {
+            if (newYearGoods.includes(id) && (!isNewYearWeek() || purchasedSkins.includes(id))) return;
+            if (newYearGoods.includes(id)) {
+                if (window.nyBuying) return;
+                if (userGold < price) return alert('Gが足りません！');
+                window.nyBuying = true;
+            }
             // 後方互換: 以前はisAS(true/false)を第4引数として渡していたため、そのケースも吸収する
             if (currency === true) currency = 'AS';
             else if (currency === false || !currency) currency = 'gold';
@@ -6520,6 +6788,7 @@ function getPswcWinnerCount(username) {
                 updateShopWallet();
                 alert(error?.message || '購入を保存できませんでした。所持金は減っていません。');
             } finally {
+                if (newYearGoods.includes(id)) window.nyBuying = false;
                 if (btn?.isConnected) {
                     btn.disabled = false;
                     btn.innerText = originalText;
@@ -6534,7 +6803,7 @@ function getPswcWinnerCount(username) {
             common: ['A', 'T', 'TD', 'X', 'W', 'L', 'U', 'P', 'H', '>', '<', 'v', '^N', 'C', 'q', 'k', 'r', 'b', '!'],
             rare: ['Y', 'SN', 'CB', 'HBK', 'TL', 'TR', 'd', 'J', 'j', 'IE', 'y', 'ug', 'dg', 'rg', 'I', 'KG', 'Z', 'o', 'D', 'BB', 'LM', 'CA', 'WC', 'WCN', 'SM', 'FL', 'GB'],
             epic: ['LF', 'hr', 'hb', 'e', '#', 'TW'],
-            legendary: ['V', 'BH', 'sp', 'mg', 'PP', 'RE', 'TP', 'EC', 'PB', 'WB', 'BL', 'HS', 'HM', 'DM'],
+            legendary: ['V', 'BH', 'sp', 'mg', 'PP', 'NYM', 'NYD', 'NYT', 'NYF', 'NYK', 'RE', 'TP', 'EC', 'PB', 'WB', 'BL', 'HS', 'HM', 'DM'],
             aurora: ['IC', 'WH']
         };
         const TOOL_RANK_LABELS = {
@@ -6548,9 +6817,9 @@ function getPswcWinnerCount(username) {
         // 下部バーはジャンル順に固定する。
         // ブロック・足場 → 移動・風 → 敵・危険・銃 → R/B → 進行・特殊
         const CREATOR_TOOL_CATEGORY_ORDER = [
-            'T', 'TD', 'H', '>N', '<N', 'vN', '^N', 'Y', 'SN', 'LF', 'PP', 'CB', 'HBK', 'TL', 'TR', 'BBN', 'I', 'Z', 'o', 'D', '#', 'V', 'LM', 'CA', 'WCN', 'SM', 'FL', 'GB', 'IC',
+            'T', 'TD', 'H', '>N', '<N', 'vN', '^N', 'Y', 'SN', 'LF', 'PP', 'NYM','NYK','NYF','NYT', 'CB', 'HBK', 'TL', 'TR', 'BBN', 'I', 'Z', 'o', 'D', '#', 'V', 'LM', 'CA', 'WCN', 'SM', 'FL', 'GB', 'IC',
             'X', 'W', 'L', 'U', 'd', 'TW', 'P', 'BH', 'WH',
-            'k', 'q', 'y', 'TP', 'RE', 'j', 'IE', 'e', 'A', 'ug', 'dg', 'rg', 'mg', 'sp', 'PB', 'WB', 'BL', 'HS', 'HM', 'DM',
+            'k', 'q', 'y', 'TP', 'RE','NYD', 'j', 'IE', 'e', 'A', 'ug', 'dg', 'rg', 'mg', 'sp', 'PB', 'WB', 'BL', 'HS', 'HM', 'DM',
             'r', 'b', '!', 'J', 'hr', 'hb',
             'C', 'KG', 'EC'
         ];
@@ -6821,17 +7090,18 @@ function getPswcWinnerCount(username) {
             playHorizonBGM();
         }
 
-        async function preloadAllData(username, loginHistory = []) {
-            // ホームを先に表示し、重い同期処理は画面表示後に進める。
-            loginBonusHistory = loginHistory || [];
-
-            // 並列で全データを取得
-            const [customSkinsRes, guildRes, verifiedUsersRes, playerLevelsRes] = await Promise.all([
-                callApi('load', { username: username, key: 'custom_skins' }),
+        function fetchHomeData(username, onSettled = () => {}) {
+            return Promise.all([
+                callApi('load', { username, key: 'custom_skins' }),
                 callApi('getGuilds', {}),
                 callApi('getVerifiedUsers', {}),
                 callApi('getPlayerLevels', {})
-            ]);
+            ].map(request => request.finally(onSettled)));
+        }
+
+        async function preloadAllData(username, loginHistory = [], initialData = null) {
+            loginBonusHistory = loginHistory || [];
+            const [customSkinsRes, guildRes, verifiedUsersRes, playerLevelsRes] = initialData || await fetchHomeData(username);
 
             if (verifiedUsersRes?.success) {
                 verifiedUsernames = new Map((verifiedUsersRes.users || []).map(user => [String(user.username), String(user.status)]));
@@ -6871,16 +7141,31 @@ function getPswcWinnerCount(username) {
         }
 
         // --- ログインボーナス関連 ---
+        function isNewYearWeek(day = getJstDateString()) { return day >= '2027-01-01' && day <= '2027-01-07'; }
+        let bonusPending = false;
+        async function drawNewYearFortune(btn) {
+            if (bonusPending) return;
+            bonusPending = true;
+            document.getElementById('claim-bonus-btn').disabled = true;
+            btn.disabled = true;
+            btn.textContent = 'おみくじを引いています…';
+            try {
+                const res = await callApi('newYearFortune',{username:CONFIG.USERNAME});
+                if (!res?.success) return alert(res?.message || '通信に失敗しました。');
+                userGold = res.gold;
+                loginBonusHistory = res.loginBonusHistory;
+                updateGoldDisplay();
+                alert('初詣　｜　' + res.message);
+            } finally {
+                bonusPending = false;
+                if (document.getElementById('login-bonus-overlay').style.display === 'flex') openLoginBonus();
+            }
+        }
         const HALF_ANNIVERSARY_DATE = '2026-11-17';
         const HALF_ANNIVERSARY_SHOP_START = '2026-11-17';
         const HALF_ANNIVERSARY_SHOP_END = '2026-11-20';
         function getJstDateString(date = new Date()) {
-            const utc = date.getTime() + (date.getTimezoneOffset() * 60000);
-            const jstDate = new Date(utc + (3600000 * 9));
-            const yyyy = jstDate.getFullYear();
-            const mm = String(jstDate.getMonth() + 1).padStart(2, '0');
-            const dd = String(jstDate.getDate()).padStart(2, '0');
-            return `${yyyy}-${mm}-${dd}`;
+            return new Date(date.getTime() + 9 * 3600000).toISOString().slice(0,10);
         }
 
         function isHalfAnniversaryDay(dateString = getJstDateString()) {
@@ -6899,7 +7184,15 @@ function getPswcWinnerCount(username) {
             const bonusButton = document.getElementById('login-bonus-btn');
             if (bonusButton) bonusButton.innerText = active ? '♡ 0.5周年ボーナス 50,000G' : '🎁 ボーナス';
             const shopNotice = document.querySelector('.shop-event-notice');
-            if (shopNotice) shopNotice.style.display = isHalfAnniversaryShopPeriod() ? 'block' : 'none';
+            const festive = isNewYearWeek();
+            container.classList.toggle('ny-home', festive);
+            if (festive) {
+                document.getElementById('half-anniversary-banner').textContent = '新春祭　1/1 – 1/7　プレイヤー・ギルド EXP ×2';
+                if (bonusButton) bonusButton.innerText = '🎍 ボーナス・初詣';
+                if (shopNotice) shopNotice.textContent = '新春祭 開催中！';
+                startHomeBackgroundEffect();
+            }
+            if (shopNotice) shopNotice.style.display = (festive || isHalfAnniversaryShopPeriod()) ? 'block' : 'none';
         }
 
         function openLoginBonus(autoOpen = false) {
@@ -6917,7 +7210,8 @@ function getPswcWinnerCount(username) {
             
             const dayLabels = ["月", "火", "水", "木", "金", "土", "日"];
             const defaultAmounts = [1000, 1000, 1000, 1000, 2000, 3000, 3000];
-            const todayStr = getJstDateString(jstToday);
+            const todayStr = getJstDateString();
+            const otoshidama = todayStr === '2027-01-01';
             const anniversaryToday = isHalfAnniversaryDay(todayStr);
             const bonusTitle = document.getElementById('login-bonus-title');
             const bonusDescription = document.getElementById('login-bonus-description');
@@ -6932,6 +7226,14 @@ function getPswcWinnerCount(username) {
                 bonusDescription.style.color = anniversaryToday ? '#ffd9ec' : '#aaa';
             }
             
+            const fortune = document.getElementById('ny-fortune');
+            fortune.style.display = isNewYearWeek(todayStr) ? 'block' : 'none';
+            fortune.disabled = bonusPending || loginBonusHistory.includes(todayStr + ':fortune');
+            fortune.textContent = fortune.disabled ? '本日は参拝済み' : '初詣・おみくじ';
+            if (isNewYearWeek(todayStr)) {
+                bonusTitle.textContent = otoshidama ? '謹賀新年　｜　お年玉' : '新春祭　｜　初詣';
+                bonusDescription.textContent = otoshidama ? '元日限定　アンリ・リノ・メグミからのお年玉 77,777G' : '1月7日まで毎日1回、おみくじで500〜5,000G！';
+            }
             const calendar = document.getElementById('login-bonus-calendar');
             calendar.innerHTML = '';
             
@@ -6939,11 +7241,11 @@ function getPswcWinnerCount(username) {
 
             for (let i = 0; i < 7; i++) {
                 const cardDate = new Date(mondayJst.getTime() + i * 24 * 60 * 60 * 1000);
-                const dateStr = getJstDateString(cardDate);
+                const dateStr = new Date(Date.parse(todayStr + 'T00:00:00Z') + (i - distanceToMonday) * 86400000).toISOString().slice(0,10);
                 const isClaimed = loginBonusHistory.includes(dateStr);
                 const isToday = (dateStr === todayStr);
                 const isAnniversaryCard = isHalfAnniversaryDay(dateStr);
-                const rewardAmount = isAnniversaryCard ? 50000 : defaultAmounts[i];
+                const rewardAmount = dateStr === "2027-01-01" ? 77777 : isAnniversaryCard ? 50000 : defaultAmounts[i];
                 
                 let cardClass = "future";
                 let statusText = "未到達";
@@ -6975,8 +7277,8 @@ function getPswcWinnerCount(username) {
             const claimBtn = document.getElementById('claim-bonus-btn');
             if (claimBtn) {
                 claimBtn.style.display = todayClaimed ? 'none' : 'block';
-                claimBtn.disabled = false;
-                claimBtn.innerText = "受け取る";
+                claimBtn.disabled = bonusPending;
+                claimBtn.innerText = otoshidama ? 'お年玉を開ける' : '受け取る';
             }
         }
 
@@ -6986,7 +7288,9 @@ function getPswcWinnerCount(username) {
 
         async function claimDailyBonus() {
             const btn = document.getElementById('claim-bonus-btn');
-            if (!btn) return;
+            if (!btn || bonusPending) return;
+            bonusPending = true;
+            document.getElementById('ny-fortune').disabled = true;
             btn.disabled = true;
             btn.innerText = "通信中...";
             
@@ -7006,7 +7310,12 @@ function getPswcWinnerCount(username) {
                     );
                     
                     // カレンダーを再描画
-                    openLoginBonus();
+                    if (document.getElementById('login-bonus-overlay').style.display === 'flex') openLoginBonus();
+                    if (res.otoshidama) {
+                        const envelope = document.getElementById('ny-envelope');
+                        if (envelope.showModal) envelope.showModal();
+                        else alert(res.message);
+                    }
                 } else {
                     alert(res ? res.message : "ログインボーナスの獲得に失敗しました。");
                     btn.disabled = false;
@@ -7017,6 +7326,9 @@ function getPswcWinnerCount(username) {
                 alert("通信エラーが発生しました。");
                 btn.disabled = false;
                 btn.innerText = "受け取る";
+            } finally {
+                bonusPending = false;
+                document.getElementById('ny-fortune').disabled = loginBonusHistory.includes(getJstDateString() + ':fortune');
             }
         }
 
@@ -7484,7 +7796,8 @@ function getPswcWinnerCount(username) {
         }
 
         async function refreshDirectMessages(useCachedMessages = false) {
-            if (!currentDmPartner) return;
+            const partner = currentDmPartner;
+            if (!partner) return;
             const version = ++dmReadVersion;
             const cached = useCachedMessages && Object.prototype.hasOwnProperty.call(dmMessagesByPartner, partner);
             const [res] = await Promise.all([
@@ -9298,9 +9611,9 @@ function getPswcWinnerCount(username) {
                 newPassword
             });
             if (res?.success) {
+                const remember = !tabSessionToken() && !!getAuthSessionCookie();
                 activeSessionToken = res.sessionToken || '';
-                // 自動ログインを選んでいた場合だけ、新しいセッションへ入れ替える。
-                if (getAuthSessionCookie() && activeSessionToken) setAuthSessionCookie(activeSessionToken);
+                saveLoginToken(activeSessionToken, remember);
                 passwordIsHashed = true;
                 updatePasswordSecurityNotification();
                 closePasswordChange();
@@ -10376,7 +10689,7 @@ function getPswcWinnerCount(username) {
             const stageTypeCrownKey = tab.startsWith('typeCrowns:') ? tab.slice('typeCrowns:'.length) : '';
             const stageTypeCrownNames = {
                 normal:'クラシック', freestyle:'フリースタイル', water:'ウォーター', dark:'ダーク', mist:'ミスト', autorun:'オートラン', big:'ビッグ', small:'スモール',
-                timeattack:'タイムアタック', hard:'ハード', untouchable:'アンタッチャブル', solitude:'ソリチュード', deepsea:'ディープシー', troll:'トロール', volcano:'ボルケーノ', submarine_volcano:'サブマリンボルケーノ', moon:'ムーン', beach:'ビーチ', sky:'スカイ', highspeed:'ハイスピード', rai_alvaro:'ライ・アルバロ'
+                timeattack:'タイムアタック', hard:'ハード', untouchable:'アンタッチャブル', solitude:'ソリチュード', deepsea:'ディープシー', troll:'トロール', volcano:'ボルケーノ', submarine_volcano:'サブマリンボルケーノ', moon:'ムーン', beach:'ビーチ', dream:'初夢', sky:'スカイ', highspeed:'ハイスピード', rai_alvaro:'ライ・アルバロ'
             };
             if (stageTypeCrownKey) {
                 const typeName = stageTypeCrownNames[stageTypeCrownKey] || stageTypeCrownKey;
@@ -10596,8 +10909,8 @@ function getPswcWinnerCount(username) {
                 return;
             }
             const frames = record.ghost.map(pos => Array.isArray(pos)
-                ? [pos[0], pos[1], pos[2] === 1 || pos[2] === 'right' ? 1 : 0, pos[3] === 1 || pos[3] === true ? 1 : 0]
-                : [pos.x, pos.y, pos.f === 'right' ? 1 : 0, (pos.face === 1 || pos.face === true) ? 1 : 0]);
+                ? [pos[0], pos[1], pos[2] === 1 || pos[2] === 'right' ? 1 : 0, pos[3] === 1 || pos[3] === true ? 1 : 0, pos[4] === 1 ? 1 : 0]
+                : [pos.x, pos.y, pos.f === 'right' ? 1 : 0, (pos.face === 1 || pos.face === true) ? 1 : 0, pos.inverted ? 1 : 0]);
             selectedSpectatorGhost = { ...record, frames };
             document.getElementById('leaderboard-overlay').style.display = 'none';
             startGame(stage, 'watch');
@@ -11000,6 +11313,7 @@ function getPswcWinnerCount(username) {
             if (key === 'SN') return purchasedSkins.includes('snow_block');
             if (key === 'LF') return purchasedSkins.includes('light_floor');
             if (key === 'PP') return purchasedSkins.includes('cracker_block');
+            if (['NYM', 'NYD', 'NYT', 'NYF', 'NYK'].includes(key)) return purchasedSkins.includes(key);
             if (key === 'RE') return purchasedSkins.includes('rb_enemy');
             if (key === 'TP') return purchasedSkins.includes('trap_block');
             if (key === 'CB') return purchasedSkins.includes('crack_block');
@@ -11159,12 +11473,12 @@ function getPswcWinnerCount(username) {
 
         const EDITOR_STAGE_TYPE_COLORS = {
             normal:'#3f8f5b', freestyle:'#29a081', water:'#168bd1', dark:'#31354b', timeattack:'#d49b25', autorun:'#df6c27', small:'#4d8587',
-            sky:'#6ecdf4', highspeed:'#04a9d9', big:'#526d8d', hard:'#9d314b', untouchable:'#d13b43', solitude:'#514f85',
+            dream:'#833953', sky:'#6ecdf4', highspeed:'#04a9d9', big:'#526d8d', hard:'#9d314b', untouchable:'#d13b43', solitude:'#514f85',
             deepsea:'#075377', troll:'#9b4c9d', volcano:'#c44124', moon:'#596182', beach:'#18b6c9', rai_alvaro:'#d6bd1c',
             mist:'#83bfa0', submarine_volcano:'#486f9b'
         };
         const EDITOR_STAGE_TYPE_SYMBOLS = {
-            normal:'B', freestyle:'AC', water:'B', dark:'LM', timeattack:'C', autorun:'P', small:'HBK', sky:'B', highspeed:'P',
+            normal:'B', freestyle:'AC', water:'B', dark:'LM', timeattack:'C', autorun:'P', small:'HBK', dream:'NYT', sky:'B', highspeed:'P',
             big:'B', hard:'B', untouchable:'K', solitude:'WG', deepsea:'LM', troll:'K', volcano:'FL', moon:'B',
             beach:'B', rai_alvaro:'P', mist:'LM', submarine_volcano:'FL'
         };
@@ -11328,6 +11642,7 @@ function getPswcWinnerCount(username) {
             if(document.getElementById('btn-tool-SN')) document.getElementById('btn-tool-SN').style.display = hasCreatorToolOwnership('SN') ? 'flex' : 'none';
             if(document.getElementById('btn-tool-LF')) document.getElementById('btn-tool-LF').style.display = hasCreatorToolOwnership('LF') ? 'flex' : 'none';
             if(document.getElementById('btn-tool-PP')) document.getElementById('btn-tool-PP').style.display = hasCreatorToolOwnership('PP') ? 'flex' : 'none';
+            for (const k of ['NYM', 'NYD', 'NYT', 'NYF', 'NYK']) document.getElementById('btn-tool-'+k).style.display = hasCreatorToolOwnership(k) ? 'flex' : 'none';
             if(document.getElementById('btn-tool-RE')) document.getElementById('btn-tool-RE').style.display = hasCreatorToolOwnership('RE') ? 'flex' : 'none';
             if(document.getElementById('btn-tool-TP')) document.getElementById('btn-tool-TP').style.display = hasCreatorToolOwnership('TP') ? 'flex' : 'none';
             // クラックブロック
@@ -11448,6 +11763,7 @@ function getPswcWinnerCount(username) {
             const skyOpt = document.getElementById('stage-type-option-sky');
             const hasSkyStage = purchasedSkins.includes('sky_stage');
             setStageTypeOptionAvailability(skyOpt, CONFIG.USERNAME === 'Runon' || hasSkyStage, '☁️ スカイ');
+            setStageTypeOptionAvailability(document.getElementById('stage-type-option-dream'), CONFIG.USERNAME === 'Runon' || purchasedSkins.includes('dream_stage'), '初夢');
             const highspeedOpt = document.getElementById('stage-type-option-highspeed');
             const hasHighspeedStage = purchasedSkins.includes('highspeed_stage');
             setStageTypeOptionAvailability(highspeedOpt, CONFIG.USERNAME === 'Runon' || hasHighspeedStage, '⚡ ハイスピード');
@@ -11574,6 +11890,7 @@ function getPswcWinnerCount(username) {
                 {type:'L', id:'icon-L'}, {type:'U', id:'icon-U'}, {type:'P', id:'icon-P'}, {type:'H', id:'icon-H'}, 
                 {type:'M', id:'icon-M'}, {type:'IE', id:'icon-IE'}, {type:'!', id:'icon-!'}, {type:'r', id:'icon-r'}, {type:'b', id:'icon-b'}, {type:'V', id:'icon-V'}, {type:'BH', id:'icon-BH'}, {type:'WH', id:'icon-WH'},
                 {type:'>N', id:'icon-owr'}, {type:'<N', id:'icon-owl'}, {type:'vN', id:'icon-v'}, {type:'^N', id:'icon-uow'}, {type:'C', id:'icon-C'}, {type:'PP', id:'icon-PP'}, {type:'RE', id:'icon-RE'}, {type:'TP', id:'icon-TP'}, {type:'AC', id:'icon-AC'},
+                ...['NYM', 'NYD', 'NYT', 'NYF', 'NYK'].map(type=>({type,id:'icon-'+type})),
                 {type:'k', id:'icon-k'}, {type:'q', id:'icon-q'}, {type:'Y', id:'icon-Y'}, {type:'SN', id:'icon-SN'}, {type:'LF', id:'icon-LF'}, {type:'d', id:'icon-d'}, {type:'J', id:'icon-J'}, 
                 {type:'j', id:'icon-j'}, {type:'y', id:'icon-y'}, {type:'Z', id:'icon-Z'}, {type:'o', id:'icon-o'}, {type:'D', id:'icon-D'}, 
                 {type:'hr', id:'icon-hr'}, {type:'hb', id:'icon-hb'}, {type:'e', id:'icon-e'}, {type:'#', id:'icon-#'}, {type:'sp', id:'icon-sp'}, {type:'mg', id:'icon-mg'}, {type:'E', id:'icon-E'}, {type:'BBN', id:'icon-BB'},
@@ -11948,7 +12265,7 @@ function getPswcWinnerCount(username) {
                     ctx.strokeStyle = "rgba(255,255,255,0.3)";
                     ctx.strokeRect(x*cw, y*ch, cw, ch);
                     const tile = editorGrid[y] && editorGrid[y][x];
-                    if(tile) drawTile(ctx, x, y, cw, ch, tile, tile === 'TP' ? Date.now() / 1000 : time, editorStageType);
+                    if(tile) drawTile(ctx, x, y, cw, ch, tile, tile === 'TP' ? Date.now() / 1000 : time, editorStageType,true,editorGrid[y-1]?.[x]);
                 }
             }
 
@@ -12086,6 +12403,7 @@ function getPswcWinnerCount(username) {
             moon: { base:'#737b8c', shadow:'#363b47', light:'#b9c0cf', accent:'#e9edf5', motif:'crater' },
             beach: { base:'#d7ad59', shadow:'#8c682b', light:'#f5da91', accent:'#67d9f0', motif:'shore' },
             sky: { base:'#eaf9ff', shadow:'#8fc7df', light:'#ffffff', accent:'#bcecff', motif:'cloudBlock' },
+            dream: { base:'#d52332', shadow:'#000000', motif:'classic' },
             rai_alvaro: { base:'#5d4037', shadow:'#3e2723', light:'#5d4037', accent:'#3e2723', motif:'classic' },
             rai_alvaro_v2: { base:'#5d4037', shadow:'#3e2723', light:'#5d4037', accent:'#3e2723', motif:'classic' },
             troll: { base:'#663b83', shadow:'#281535', light:'#a66fc2', accent:'#b8ff48', motif:'question' }
@@ -12108,25 +12426,44 @@ function getPswcWinnerCount(username) {
                 ctx.restore();
                 return;
             }
-            // スカイは当たり判定と同じ1ブロック分を使い切る雲として描く。
-            if (theme.motif === 'cloudBlock') {
-                ctx.beginPath();
-                ctx.moveTo(left + line*.5, top + height*.72);
-                ctx.bezierCurveTo(left - width*.04, top + height*.53, left + width*.08, top + height*.32, left + width*.27, top + height*.35);
-                ctx.bezierCurveTo(left + width*.3, top + height*.03, left + width*.66, top - height*.03, left + width*.72, top + height*.31);
-                ctx.bezierCurveTo(left + width*.96, top + height*.25, left + width*1.05, top + height*.5, left + width - line*.5, top + height*.71);
-                ctx.lineTo(left + width - line*.5, top + height - line*.5);
-                ctx.lineTo(left + line*.5, top + height - line*.5);
-                ctx.closePath();
-                ctx.fillStyle = theme.base;
-                ctx.fill();
-                ctx.strokeStyle = theme.shadow;
-                ctx.lineWidth = line;
-                ctx.stroke();
-                ctx.fillStyle = theme.light;
-                ctx.beginPath();
-                ctx.ellipse(left + width*.52, top + height*.25, width*.2, height*.11, -.18, 0, Math.PI*2);
-                ctx.fill();
+            // 方形の外周を残し、足場の上端と左右の境界を見やすくする。
+            if (theme.motif === 'cloudBlock' || theme.motif === 'sunrise') {
+                const box = (color,x,y,w,h) => {
+                    const x0 = Math.round(width*x/16), y0 = Math.round(height*y/16);
+                    ctx.fillStyle = color;
+                    ctx.fillRect(left+x0, top+y0, Math.round(width*(x+w)/16)-x0, Math.round(height*(y+h)/16)-y0);
+                };
+                box(theme.shadow,0,0,16,16);
+                box(theme.base,1,1,14,13);
+                box(theme.light,1,0,14,2);
+                if (theme.motif === 'cloudBlock') {
+                    box(theme.accent,1,2,14,10);
+                    box('#73b9e6',1,9,14,4);
+                    // 大小の雲と青い陰影
+                    box(theme.light,6,3,4,2);
+                    box(theme.light,5,4,6,6);
+                    box(theme.light,3,6,10,5);
+                    box(theme.light,1,8,14,3);
+                    box(theme.base,2,11,12,2);
+                    box(theme.base,5,13,5,2);
+                    box('#c2e8fc',1,13,4,1);
+                    box('#c2e8fc',10,13,5,1);
+                    box(theme.light,12,4,2,1);
+                } else {
+                    // 朱色の空、金の日輪、雪をいただく富士
+                    box('#e9735d',1,5,14,6);
+                    box(theme.accent,6,3,4,8);
+                    box(theme.accent,4,5,8,5);
+                    box(theme.light,1,8,3,1);
+                    box(theme.light,12,7,3,1);
+                    box('#554379',1,13,14,2);
+                    box('#554379',3,11,10,2);
+                    box('#554379',5,9,6,2);
+                    box('#fff1db',7,8,2,1);
+                    box('#fff1db',6,9,4,1);
+                    box('#fff1db',5,10,2,1);
+                    box('#fff1db',9,10,2,1);
+                }
                 ctx.restore();
                 return;
             }
@@ -12205,7 +12542,55 @@ function getPswcWinnerCount(username) {
             };
         }
 
-        function drawTile(ctx, x, y, cw, ch, type, time = 0, stageType = currentStageType, clipToTile = true) {
+        const toriiSupports = new Set(['B','PP','NYM','NYK','NYK1','NYF','CB','HBK','X','!','Y','AC','I','V','sp','sp_blue','mg','BB','BBN','GB','CA','LM','WC','IC','SM','EC','D','r','b','#','T','TD','RT','BT','LF','>N','<N','vN','^N']);
+        function drawFestivalTile(ctx,x,y,w,h,type,frontOnly=false,above=null) {
+            ctx.save();
+            ctx.translate(x,y); ctx.scale(w/16,h/16);
+            if (type === 'NYT' && (toriiSupports.has(above) || String(above || '').startsWith('Z'))) {
+                ctx.translate(0,16);
+                ctx.scale(1,-1);
+            }
+            const rect = (color,...p)=>{ctx.fillStyle=color;ctx.fillRect(...p);};
+            const red='#d43c39',gold='#ffd674',white='#fff7dc',ink='#351d33';
+            if (type === 'NYT') {
+                // 奥の柱としめ縄、手前の柱と反った笠木を分けて描く。
+                if (!frontOnly) {
+                    rect('#992729',2,3,2,13); rect('#f35a36',2,3,1,10);
+                    rect(ink,1,14,4,2); rect(gold,2,13,2,1);
+                    rect('#c89047',4,5,8,1);
+                    for (const px of [5,9]) { rect(white,px,6,1,1); rect(white,px+1,7,1,1); }
+                }
+                rect('#972032',12,3,2,13); rect('#ff5931',12,3,1,10);
+                rect(ink,11,14,4,2); rect(gold,12,13,2,1);
+                rect('#a82423',1,4,14,1); rect('#ff653a',2,2,12,1);
+                rect(ink,1,1,14,1); rect(ink,0,0,2,1); rect(ink,14,0,2,1);
+                rect(gold,7,2,2,3); rect('#642739',7.5,2.5,1,2);
+            } else if (type === 'NYD') {
+                rect(red,3,0,10,16);rect(red,1,2,14,12);rect(white,3,3,10,6);
+                rect(ink,4,4,3,2);rect(ink,9,4,3,2);rect(ink,6,7,4,1);rect(gold,5,11,6,2);
+            } else if (type === 'NYF') {
+                rect(ink,2,3,12,11);
+                ctx.translate(8,9);
+                for(let i=0;i<8;i++){rect(i%2?red:gold,-1,-6,2,4);ctx.rotate(Math.PI/4);}
+            } else if (type === 'NYM') {
+                rect('#561e30',0,13,16,3);rect('#cf3734',0,12,16,2);rect(gold,1,13,14,1);
+                rect('#bd8055',1,4,14,8);rect('#bd8055',3,1,10,11);
+                rect('#ffdfb0',1,4,14,6);rect(white,2,2,12,7);rect(white,4,0,8,10);
+                rect('#fff',4,1,5,2);rect('#fff',3,3,2,2);
+                rect('#e7a663',6,4,5,2);rect('#c37843',8,5,2,1);rect('#f7ca8a',4,6,2,1);
+                rect(ink,4,8,1,1);rect(ink,11,8,1,1);rect('#ea937f',3,9,2,1);rect('#ea937f',11,9,2,1);
+            } else {
+                rect(red,0,14,16,2);rect(white,1,8,14,6);
+                rect('#ebcfaa',1,13,14,1);
+                if(type==='NYK'){rect(white,3,4,10,4);rect('#ff8528',6,0,4,4);rect('#4c9644',9,0,3,1);}
+            }
+            ctx.restore();
+        }
+        function drawTile(ctx, x, y, cw, ch, type, time = 0, stageType = currentStageType, clipToTile = true, above = null) {
+            if (['NYT','NYD','NYM','NYK','NYK1'].includes(type)) {
+                drawFestivalTile(ctx,x*cw,y*ch,cw,ch,type,false,above);
+                return;
+            }
             // 各ブロックの描画は自分のマス（ビッグ時は2x2マス）の背景内に限定する。
             // エフェクトや線が隣接マス・ステージ外へはみ出さないようにするための共通クリップ。
             // 制作バーのアイコンは固定サイズの独立Canvasなのでクリップを使わない。
@@ -12235,10 +12620,13 @@ function getPswcWinnerCount(username) {
                 }
             };
 
-            if(type === 'B' || type === 'PP') {
+            if(type === 'B' || type === 'PP' || type === 'NYF') {
                 // プレイ中などは通常ブロックと同じ。制作キャンバスと制作バーだけ識別マークを重ねる。
                 if (stageType === 'troll') drawNormalSpike();
                 else drawNormalBlock();
+                if (type === 'NYF' && (ctx.canvas?.id === 'editor-canvas' || ctx.canvas?.id === 'icon-NYF')) {
+                    drawFestivalTile(ctx,x*cw,y*ch,cw,ch,type);
+                }
                 const showCrackerEditorMark = type === 'PP'
                     && (ctx.canvas?.id === 'editor-canvas' || ctx.canvas?.id === 'icon-PP');
                 if (showCrackerEditorMark) {
@@ -13710,7 +14098,7 @@ function getPswcWinnerCount(username) {
                 const hasBackFace = Array.isArray(backGrid) && backGrid.some(row => Array.isArray(row) && row.some(cell => cell !== null && cell !== undefined));
                 const stageTypeNames = {
                     normal: 'クラシック', freestyle: 'フリースタイル', water: 'ウォーター', dark: 'ダーク', mist: 'ミスト', autorun: 'オートラン', big: 'ビッグ', small: 'スモール', timeattack: 'タイムアタック',
-                    hard: 'ハード', untouchable: 'アンタッチャブル', solitude: 'ソリチュード', deepsea: 'ディープシー', troll: 'トロール', volcano: 'ボルケーノ', submarine_volcano: 'サブマリンボルケーノ', moon: 'ムーン', beach: 'ビーチ', sky: 'スカイ', highspeed: 'ハイスピード', rai_alvaro: 'ライ・アルバロ', rai_alvaro_v2: 'ライ・アルバロ'
+                    hard: 'ハード', untouchable: 'アンタッチャブル', solitude: 'ソリチュード', deepsea: 'ディープシー', troll: 'トロール', volcano: 'ボルケーノ', submarine_volcano: 'サブマリンボルケーノ', moon: 'ムーン', beach: 'ビーチ', dream:'初夢', sky: 'スカイ', highspeed: 'ハイスピード', rai_alvaro: 'ライ・アルバロ', rai_alvaro_v2: 'ライ・アルバロ'
                 };
                 const stageTypeSource = getStageTypeSource(s);
                 const frontType = getStageTypeForFace(stageTypeSource, 'front');
@@ -13858,6 +14246,7 @@ function getPswcWinnerCount(username) {
         // ステージ一覧のミニビューにも、実際のプレイ画面と同じ優先順位で背景を描く。
         // タイプ固有背景がない場合は、プレイ数・クリア率から難易度背景を選ぶ。
         function drawStagePreviewBackground(ctx, width, height, stageType = 'normal', stage = null) {
+            if (stageType === 'dream') return drawFirstSunrise(ctx,width,height);
             let theme = 'clear-sky';
             if (isWaterStageType(stageType)) theme = 'water';
             else if (isDarkStageType(stageType) || isMistStageType(stageType)) theme = 'dark';
@@ -13936,7 +14325,7 @@ function getPswcWinnerCount(username) {
             for(let y=0; y<previewH; y++){
                 if (!data[y] || !Array.isArray(data[y])) continue; // 行が配列でない場合は飛ばす
                 for(let x=0; x<previewW; x++){
-                    if(data[y][x]) drawTile(ctx, x, y, cw, ch, data[y][x], data[y][x] === 'TP' ? .5 : 0, stageType);
+                    if(data[y][x]) drawTile(ctx, x, y, cw, ch, data[y][x], data[y][x] === 'TP' ? .5 : 0, stageType,true,data[y-1]?.[x]);
                 }
             }
         }
@@ -13995,7 +14384,7 @@ function getPswcWinnerCount(username) {
         }
 
         // このバージョンで対応しているステージタイプ
-        const SUPPORTED_STAGE_TYPES = ['normal', 'freestyle', 'water', 'dark', 'deepsea', 'troll', 'mist', 'submarine_volcano', 'autorun', 'big', 'small', 'timeattack', 'hard', 'untouchable', 'solitude', 'volcano', 'moon', 'beach', 'sky', 'highspeed', 'rai_alvaro', 'rai_alvaro_v2'];
+        const SUPPORTED_STAGE_TYPES = ['normal', 'freestyle', 'water', 'dark', 'deepsea', 'troll', 'mist', 'submarine_volcano', 'autorun', 'big', 'small', 'timeattack', 'hard', 'untouchable', 'solitude', 'volcano', 'moon', 'beach', 'sky','dream', 'highspeed', 'rai_alvaro', 'rai_alvaro_v2'];
         const STAGE_TYPE_DISPLAY_NAMES = Object.freeze({
             normal: 'クラシック',
             freestyle: 'フリースタイル',
@@ -14015,7 +14404,7 @@ function getPswcWinnerCount(username) {
             volcano: 'ボルケーノ',
             moon: 'ムーン',
             beach: 'ビーチ',
-            sky: 'スカイ',
+            dream:'初夢', sky: 'スカイ',
             highspeed: 'ハイスピード',
             rai_alvaro: 'ライ・アルバロ',
             rai_alvaro_v2: 'ライ・アルバロ'
@@ -14126,7 +14515,7 @@ function getPswcWinnerCount(username) {
 
         // このバージョンで対応しているブロックタイプ
         const SUPPORTED_BLOCK_TYPES = new Set([
-            'B','PP','CB','HBK','S','G','WG','KG','K','TP','M','RE','IE','E','A','T','TD','RT','BT','TL','TR','X','W','TW','L','U','P','H','AC',
+            'B','PP','NYM', 'NYD', 'NYT', 'NYF', 'NYK','CB','HBK','S','G','WG','KG','K','TP','M','RE','IE','E','A','T','TD','RT','BT','TL','TR','X','W','TW','L','U','P','H','AC',
             '>','<','v','>N','<N','vN','^N','C','q','k','r','b','!','Y','SN','d','J','j','y',
             'ug','dg','rg','I','Z','o','D','hr','hb','e','#','V','BH','WH','sp','mg','BB','BBN','LM','WC','WCN','IC',
             'EC','PB','WB','BL','HS','HM','DM','SM','FL','CA','GB','LF'
@@ -14289,6 +14678,7 @@ function getPswcWinnerCount(username) {
                 requestedFrontStageType,
                 requestedBackStageType
             );
+            kagamiProtectedUntil.clear();
             activeFrontStage = configuredGrids.front;
             activeStage = activeFrontStage;
             activeBackStage = configuredGrids.back;
@@ -14334,7 +14724,8 @@ function getPswcWinnerCount(username) {
             
             // 大会はステージタイプにかかわらず新次元（オーロラ）背景を使う。
             // 物理・水面などのステージタイプ固有の挙動は currentStageType をそのまま利用する。
-            if (isWeeklyCupMatch) {
+            if (currentStageType === 'dream') container.classList.add('bg-clear-sky');
+            else if (isWeeklyCupMatch) {
                 container.classList.add('bg-aurora');
             } else if (isWaterStageType(currentStageType)) {
                 container.classList.add('bg-water');
@@ -14371,10 +14762,14 @@ function getPswcWinnerCount(username) {
             raiDashFrames = 0;
             raiDashCooldown = 0;
             raiDashHitBoss = false;
-            isCountingDown = true;
-            startTime = 0;
+            isCountingDown = !loadingPractice;
+            startTime = loadingPractice ? Date.now() : 0;
             player.autoRunDirection = 1;
             player.skyJumpForce = -0.3;
+            player.nyFloor = null;
+            player.mochiStretch = null;
+            player.reverseGravity = player.insideTorii = false;
+            player.dreamJumpFrame = null;
             player.crackerTileKey = null;
             activeCheckpoints.clear();
             spectatorLastSwitchKey = null;
@@ -14416,6 +14811,10 @@ function getPswcWinnerCount(username) {
                     if(activeStage[y][x] === 'WCN' || activeStage[y][x] === 'LF') {
                         const physicalType = activeStage[y][x] === 'LF' ? 'LF' : 'WC';
                         woodCrates.push({ x: x, y: y, vx: 0, vy: 0, type: physicalType, activated: false, triggerFrames: null });
+                        activeStage[y][x] = null;
+                    }
+                    if(activeStage[y][x] === 'NYD') {
+                        enemies.push(createDaruma(x,y));
                         activeStage[y][x] = null;
                     }
                     if(activeStage[y][x] === 'M') {
@@ -14477,7 +14876,7 @@ function getPswcWinnerCount(username) {
             }
             // HARDでは通常敵もボスと同じく体力を持ち、踏みつけ3回で倒れる。
             enemies.forEach(en => {
-                if (!en.isBoss && !en.isIronEnemy) {
+                if (!en.isDaruma && !en.isBoss && !en.isIronEnemy) {
                     en.maxHp = getNormalEnemyMaxHp();
                     en.hp = en.maxHp;
                     en.hitCooldown = 0;
@@ -14535,7 +14934,7 @@ function getPswcWinnerCount(username) {
             lastTime = 0;
 
             // BGM再生
-            playStageBGM();
+            if (!loadingPractice) playStageBGM();
 
             // ループ開始前に初回描画を行い、初期化待ちのラグを視覚的に解消する
             drawGame();
@@ -14543,6 +14942,7 @@ function getPswcWinnerCount(username) {
         }
 
         function exitGame() {
+            if (loadingPractice) return;
             cancelAnimationFrame(gameLoopId);
             stopStageBGM();
             resetGameGridSize();
@@ -14578,6 +14978,15 @@ function getPswcWinnerCount(username) {
         }
 
         function showMessage(title, content, showRetry = false) {
+            if (loadingPractice) {
+                cancelAnimationFrame(gameLoopId);
+                gameLoopId = null;
+                clearTimeout(practiceRestart);
+                practiceRestart = setTimeout(() => {
+                    if (loadingPractice) startGame(NEW_PLAYER_TUTORIAL_STAGE, 'tutorial');
+                }, 350);
+                return;
+            }
             ensureGameResultLayer();
             const overlay = document.getElementById('msg-overlay');
             stopStageBGM();
@@ -14798,7 +15207,7 @@ function getPswcWinnerCount(username) {
                 Math.round(p.x * 100) / 100, 
                 Math.round(p.y * 100) / 100, 
                 p.f === 'right' ? 1 : 0,
-                p.face ? 1 : 0
+                p.face ? 1 : 0, ...(p.inverted ? [1] : [])
             ]);
 
             // 報酬額は今回のクリア前の難易度で決めた後、次回以降の難易度・報酬へ今回の結果を反映する。
@@ -15039,6 +15448,11 @@ function getPswcWinnerCount(username) {
                 frameCount++;
                 lavaFrameCount++;
                 updateGame();
+                // 敵や木箱による押し出しも含めて物理更新ごとに制限する。
+                if (currentStageType === 'water' && player.y <= -1.5) {
+                    player.y = -1.5;
+                    if (player.vy < 0) player.vy = 0;
+                }
                 elapsed -= frameTime;
                 lastTime += frameTime;
                 updates++;
@@ -15080,7 +15494,7 @@ function getPswcWinnerCount(username) {
                 sameFace ? fromX + (toX - fromX) * progress : fromX,
                 sameFace ? fromY + (toY - fromY) * progress : fromY,
                 progress < .5 ? from[2] : to[2],
-                fromFace
+                fromFace, (sameFace && progress >= .5 ? to : from)[4] === 1 ? 1 : 0
             ];
         }
 
@@ -15482,7 +15896,7 @@ function getPswcWinnerCount(username) {
         // フリースタイルで壁キックできる、実体のある通常ブロック。
         // 鉄（BB/BBN/IC）と氷（I）は対象外。半ブロックや一方通行は壁全体ではないため除外する。
         function isFreestyleWallKickTile(tile) {
-            if (!tile || ['I', 'BB', 'BBN', 'IC', 'HBK', 'H', '>N', '<N', 'vN', '^N'].includes(tile)) return false;
+            if (!tile || ['I', 'BB', 'BBN', 'IC', 'HBK', 'NYK1', 'H', '>N', '<N', 'vN', '^N'].includes(tile)) return false;
             if (tile === 'r') return isSwitchOn;
             if (tile === 'b') return !isSwitchOn;
             if (tile.startsWith('Z') && tile.length > 1) return true;
@@ -15729,7 +16143,7 @@ function getPswcWinnerCount(username) {
                         x: Math.round(player.x * 100) / 100, 
                         y: Math.round(player.y * 100) / 100, 
                         f: player.facing,
-                        face: isUsingBackFace ? 1 : 0
+                        face: isUsingBackFace ? 1 : 0, inverted: !!player.reverseGravity
                     });
                 return; // 最初のフレームは初期化のみで終了し、次フレームから物理演算を開始
                 }
@@ -15763,7 +16177,8 @@ function getPswcWinnerCount(username) {
             const emergedFromBeachWater = currentStageType === 'beach' && player.wasInBeachWater && !isBeachWater;
             player.wasInBeachWater = isBeachWater;
             const gravity = (isWater || isInSnow) ? 0.004 : (currentStageType === 'moon' ? 0.0075 : 0.015);  // 水中・雪中は弱め、月は通常重力の1/2
-            const jumpForce = -0.3;
+            const jumpForce = player.reverseGravity ? 0.3 : -0.3;
+            if (player.onGround || currentStageType !== 'dream') player.dreamJumpFrame = null;
             // アクションブロックでは従来どおり壁ズリも有効。
             // フリースタイルの通常壁はキックのみで、壁ズリは発生させない。
             const wallKickInfo = (!isWater && !isInSnow) ? getWallKickInfo() : { direction: 0, isAction: false };
@@ -15821,12 +16236,13 @@ function getPswcWinnerCount(username) {
             } else {
                 if (keys['Space'] && (player.onGround || emergedFromBeachWater) && frameCount > 10) {
                     player.vy = jumpForce;
+                    if (currentStageType === 'dream') player.dreamJumpFrame = frameCount;
                     player.onGround = false;
                     // スカイの連続ジャンプは、地面から跳んだ時に高さを元へ戻す。
                     player.skyJumpForce = jumpForce;
                     // 自分がジャンプした時、ステージ上のすべてのジャンプする敵（j）を距離に関係なくジャンプさせる
                     enemies.forEach(en => {
-                        if (!en.dead && en.jumper && en.onGround) {
+                        if (!en.dead && en.jumper && en.onGround && !enemyInWater(en)) {
                             en.vy = jumpForce;
                             en.onGround = false;
                         }
@@ -15855,7 +16271,8 @@ function getPswcWinnerCount(username) {
             const playerPreviousX = player.x;
             const playerPreviousY = player.y;
             const playerWasFalling = player.vy >= 0;
-            player.vy += gravity;
+            const gravityScale = currentStageType === 'dream' ? dreamGravityScale(player) : 1;
+            player.vy += gravity * gravityScale * (player.reverseGravity ? -1 : 1);
 
             let friction = 0.9;
             if (activeStage[footY_sticky] && activeStage[footY_sticky][gx_sticky] === 'I') friction = 0.99; // 氷は滑る
@@ -15876,7 +16293,7 @@ function getPswcWinnerCount(username) {
                 x: Math.round(player.x * 100) / 100, 
                 y: Math.round(player.y * 100) / 100, 
                 f: player.facing,
-                face: isUsingBackFace ? 1 : 0
+                face: isUsingBackFace ? 1 : 0, inverted: !!player.reverseGravity
             });
 
             // 風の処理
@@ -15899,7 +16316,7 @@ function getPswcWinnerCount(username) {
             }
 
             // 奈落判定
-            if (player.y > GRID_H - 0.5) {
+            if (player.y > GRID_H - 0.5 || (player.reverseGravity && player.y < -player.h)) {
                 handlePlayerDeath();
                 return;
             }
@@ -16136,6 +16553,8 @@ function getPswcWinnerCount(username) {
                 // 頭をぶつけた時にスイッチ判定（上方向への移動中）
                 if (player.vy < 0) {
                     player.y = (hitDownOneWayCeiling || hitWoodCrateFromBelow) ? nextY : Math.floor(nextY) + 1;
+                    // 反転時は足側の判定点(y+0.05)を天井の下面に合わせる。
+                    if (player.reverseGravity && !hitDownOneWayCeiling && !hitWoodCrateFromBelow) player.y -= .049;
                     const gx = Math.floor(player.x + player.w/2);
                     const headY = Math.floor(nextY);
                     if (activeStage[headY] && activeStage[headY][gx] === '!') {
@@ -16150,9 +16569,11 @@ function getPswcWinnerCount(username) {
                     if (halfBlockLandingY !== null || woodCrateLandingY !== null) player.y = nextY;
                     player.onGround = true;
                 }
+                if (player.reverseGravity) player.onGround = player.vy < 0;
                 player.vy = 0;
             }
 
+            stepFestivalFloor();
             updateCrackerBlockStep();
             updateCrackerConfetti();
 
@@ -16413,7 +16834,12 @@ function getPswcWinnerCount(username) {
                 if (!en.isBoss && !en.isIronEnemy && isVolcanoStageType(currentStageType) && isTouchingLava(en.y, en.y + enSize)) en.dead = true;
 
                 // 垂直方向の物理演算
-                if (isWater) {
+                const submerged = enemyInWater(en);
+                if (currentStageType === 'dream' && en.dreamJumpFrame == null && en.vy < 0) {
+                    en.dreamJumpFrame = frameCount;
+                }
+                if (submerged) {
+                    en.onGround = false;
                     // 水中敵: 横移動のみ（重力なし）。壁で跳ね返り
                     en.vy = 0;
                     // jumper（青い敵）: Spaceで上昇
@@ -16424,8 +16850,8 @@ function getPswcWinnerCount(username) {
                     // sync敵: 横移動シンクロ（縦は固定）
                     en.vy *= 0.9;
                 } else {
-                    // 月ではプレイヤーと同じく敵の重力も通常の半分
-                    en.vy += (currentStageType === 'moon' ? 0.0075 : 0.015);
+                    const gravityFactor = currentStageType === 'dream' ? dreamGravityScale(en) : 1;
+                    en.vy += (currentStageType === 'moon' ? 0.0075 : 0.015) * gravityFactor;
                     if(current_tile === 'U') en.vy -= 0.025;
                     if(current_tile === 'd') en.vy += 0.025;
                     // 3回に1回のヘルメスジャンプは、上昇が終わる頂点でそのまま二段目へつなぐ。
@@ -16482,7 +16908,7 @@ function getPswcWinnerCount(username) {
                         en.vy = 0;
                         continue;
                     }
-                    if (isWater) {
+                    if (submerged) {
                         // 水中敵もスイッチブロックに触れたら切り替え可能に
                         if (en.vy < 0) {
                             const egx = Math.floor(en.x + enHalf);
@@ -16535,6 +16961,7 @@ function getPswcWinnerCount(username) {
                     en.onGround = true;
                 }
                 
+                if (en.onGround && en.dreamJumpFrame != null) en.dreamJumpFrame = null;
                 // 摩擦を適用しつつ、ベース速度を維持して止まらないようにする
                 // 狼（ボスNo.2）は移動速度を通常の敵の1.5倍にするため、下限速度も1.5倍(0.04→0.06)にする。
                 if (!en.sync && !(en.isPurple && (en.isDashing || en.chargeFrames > 0)) && !en.isHermesDashing) {
@@ -16628,6 +17055,12 @@ function getPswcWinnerCount(username) {
                             if (en.hitCooldown <= 0) {
                                 en.hp = Math.max(0, (Number(en.hp) || en.maxHp) - 10);
                                 en.hitCooldown = 8;
+                                if (en.isDaruma && en.hp > 0) {
+                                    const oldSize = en.size;
+                                    en.size = en.hp === 20 ? .72 : .54;
+                                    en.y += oldSize - en.size;
+                                    en.x += (oldSize - en.size)/2;
+                                }
                                 if (en.hp <= 0) en.dead = true;
                             }
                         } else {
@@ -16877,7 +17310,7 @@ function getPswcWinnerCount(username) {
                     x: Math.round(player.x * 100) / 100, 
                     y: Math.round(player.y * 100) / 100, 
                     f: player.facing,
-                    face: isUsingBackFace ? 1 : 0
+                    face: isUsingBackFace ? 1 : 0, inverted: !!player.reverseGravity
                 });
                 player.vx = 0; player.vy = 0;
                 
@@ -16912,7 +17345,7 @@ function getPswcWinnerCount(username) {
                 let count = 0;
                 for (let y = 0; y < GRID_H; y++) {
                     for (let x = 0; x < GRID_W; x++) {
-                        if (stage[y] && ['M', 'RE', 'j', 'e', 'PB', 'WB', 'BL', 'HS', 'HM', 'DM'].includes(stage[y][x])) count++;
+                        if (stage[y] && ['M','NYD', 'RE', 'j', 'e', 'PB', 'WB', 'BL', 'HS', 'HM', 'DM'].includes(stage[y][x])) count++;
                     }
                 }
                 return count;
@@ -16979,6 +17412,9 @@ function getPswcWinnerCount(username) {
                     if (tile === 'WCN' || tile === 'LF') {
                         woodCrates.push({ x, y, vx: 0, vy: 0, type: tile === 'LF' ? 'LF' : 'WC', activated: false, triggerFrames: null });
                         activeStage[y][x] = null;
+                    } else if (tile === 'NYD') {
+                        enemies.push(createDaruma(x,y));
+                        activeStage[y][x] = null;
                     } else if (tile === 'M' || tile === 'RE' || tile === 'IE' || tile === 'j' || tile === 'e') {
                         const isIronEnemy = tile === 'IE';
                         const isRbEnemy = tile === 'RE';
@@ -17025,6 +17461,12 @@ function getPswcWinnerCount(username) {
             const headY = Math.floor(player.y);
             
             const tile = activeStage[gy] ? activeStage[gy][gx] : null;
+            if (tile === 'NYT' && !player.insideTorii) {
+                player.reverseGravity = !player.reverseGravity;
+                player.vy = 0;
+                player.onGround = false;
+            }
+            player.insideTorii = tile === 'NYT';
             const footTile = activeStage[footY] ? activeStage[footY][gx] : null;
             const headTile = activeStage[headY] ? activeStage[headY][gx] : null;
             const leftTile = activeStage[gy] ? activeStage[gy][Math.floor(player.x)] : null;
@@ -17125,13 +17567,18 @@ function getPswcWinnerCount(username) {
         ];
 
         function clearViewportStageBackground() {
-            document.body.classList.remove(...viewportStageBackgroundClasses);
+            document.body.classList.remove(...viewportStageBackgroundClasses, 'stage-viewport-dream');
         }
 
         function syncViewportStageBackground() {
             const container = document.querySelector('.container');
             if (!container) return;
             clearViewportStageBackground();
+            if (currentStageType === 'dream') {
+                prepareDreamSunrise();
+                document.body.classList.add('stage-viewport-dream');
+                return;
+            }
             const backgroundClass = Array.from(container.classList).find(name => name.startsWith('bg-') && name !== 'bg-city' && name !== 'bg-sky');
             if (backgroundClass) document.body.classList.add(`stage-viewport-${backgroundClass}`);
         }
@@ -17140,7 +17587,8 @@ function getPswcWinnerCount(username) {
             const container = document.querySelector('.container');
             if (!container) return;
             container.classList.remove('bg-city', 'bg-sky', 'bg-clear-sky', 'bg-night', 'bg-cloudy', 'bg-sunset', 'bg-hell', 'bg-heaven', 'bg-heaven-plus', 'bg-bw', 'bg-aurora', 'bg-limit', 'bg-water', 'bg-dark', 'bg-volcano', 'bg-moon', 'bg-beach');
-            if (isWeeklyCupMatch) container.classList.add('bg-aurora');
+            if (currentStageType === 'dream') container.classList.add('bg-clear-sky');
+            else if (isWeeklyCupMatch) container.classList.add('bg-aurora');
             else if (isWaterStageType(currentStageType)) container.classList.add('bg-water');
             else if (isDarkStageType(currentStageType) || isMistStageType(currentStageType)) container.classList.add('bg-dark');
             else if (isVolcanoStageType(currentStageType)) container.classList.add('bg-volcano');
@@ -17162,6 +17610,9 @@ function getPswcWinnerCount(username) {
 
         // 表／裏面を切り替えた時に、タイプ依存の状態を一か所で確実に同期する。
         function applyActiveFaceStageType(convertPlayerCoordinates = false) {
+            player.nyFloor = player.mochiStretch = null;
+            player.reverseGravity = player.insideTorii = false;
+            player.dreamJumpFrame = null;
             const wasBigFace = bigStageActive;
             activeStage = isUsingBackFace ? activeBackStage : activeFrontStage;
             currentStageType = isUsingBackFace ? activeBackStageType : activeFrontStageType;
@@ -17346,6 +17797,36 @@ function getPswcWinnerCount(username) {
             updateEruptionControlToolVisibility();
         }
 
+        function enemyInWater(en) {
+            return isWaterStageType(currentStageType) ||
+                (currentStageType === 'beach' && en.y + (en.size || .9) / 2 >= beachWaterSurfaceTiles);
+        }
+        function dreamGravityScale(actor) {
+            const alongGravity = actor.reverseGravity ? -actor.vy : actor.vy;
+            if (alongGravity > 0 || (alongGravity === 0 && !actor.onGround)) return 1 / 6;
+            return 1;
+        }
+        function drawDreamLight(ctx,actor,w,h,cw,ch) {
+            if (actor.onGround || actor.dreamJumpFrame == null) return;
+            const elapsed = frameCount-actor.dreamJumpFrame;
+            const light = 1-dreamGravityScale(actor);
+            const dot = Math.max(1,Math.round(cw*.052));
+            ctx.save();
+            for(let i=0;i<Math.floor(light*12);i++){
+                const t = ((elapsed+i*13)%36)/36;
+                const x = (actor.x+(i%2?w+.08:-.08)+.09*Math.sin(t*6+i))*cw;
+                const y = (actor.y+h*(1-t))*ch;
+                ctx.globalAlpha = Math.sin(Math.PI*t)*.9;
+                ctx.fillStyle = i%3 ? '#ffdc76' : '#fffbe1';
+                ctx.fillRect(Math.round(x),Math.round(y),dot,dot);
+                if(i%3===0) {
+                    ctx.fillRect(Math.round(x)-dot,Math.round(y),3*dot,dot);
+                    ctx.fillRect(Math.round(x),Math.round(y)-dot,dot,3*dot);
+                }
+            }
+            ctx.restore();
+        }
+
         function isCollideAt(x, y, w, h, isPlayer = false, axis = null, ignoredCrate = null) {
             const inset = 0.05;
             const px0 = x + inset,       py0 = y + inset;
@@ -17375,8 +17856,8 @@ function getPswcWinnerCount(username) {
                 if(tile) {
                     const tc = tile.charCodeAt(0);
                     // ハーフブロックはセルの下半分だけを実体にする。
-                    if (tile === 'HBK' && py >= iy + 0.5) return true;
-                    if(tile === 'B' || tile === 'PP' || tile === 'CB' || tile === 'X' || tile === '!' || tile === 'Y' || tile === 'AC' ||
+                    if (py >= halfTileSurface(tile,iy)) return true;
+                    if(tile === 'B' || tile === 'PP' || tile === 'NYM' || tile === 'NYF' || tile === 'NYK' || tile === 'CB' || tile === 'X' || tile === '!' || tile === 'Y' || tile === 'AC' ||
                        tile === 'I' || tile === 'V' || tile === 'sp' || tile === 'sp_blue' ||
                        tile === 'mg' || tile === 'BB' || tile === 'BBN' || tile === 'GB' || tile === 'CA' || tile === 'LM' || tile === 'WC' || tile === 'IC' ||
                        tile === 'SM' || tile === 'EC' ||
@@ -17413,6 +17894,13 @@ function getPswcWinnerCount(username) {
 
         // ハーフブロックの上面だけを取得する。落下前後の足元を比較することで、
         // 横から触れただけ・下から突いた場合を着地として扱わない。
+        function halfTileSurface(tile,iy) {
+            if (tile === 'HBK') return iy + .5;
+            if (tile !== 'NYK1') return Infinity;
+            // BIGは上下2セルのうち、下のセルだけが足場。
+            return bigStageActive ? (iy % 2 ? iy : Infinity) : iy + .5;
+        }
+
         function getHalfBlockLandingSurface(x, w, previousBottom, nextBottom) {
             if (nextBottom < previousBottom) return null;
             const inset = 0.05;
@@ -17422,10 +17910,9 @@ function getPswcWinnerCount(username) {
             const endY = Math.min(GRID_H - 1, Math.floor(nextBottom + 0.001) + 1);
             let landingSurface = null;
             for (let iy = startY; iy <= endY; iy++) {
-                const surface = iy + 0.5;
-                if (previousBottom > surface + 0.02 || nextBottom < surface - 0.02) continue;
                 for (let ix = left; ix <= right; ix++) {
-                    if (ix >= 0 && ix < GRID_W && activeStage[iy] && activeStage[iy][ix] === 'HBK') {
+                    const surface = halfTileSurface(activeStage[iy]?.[ix],iy);
+                    if (previousBottom <= surface + .02 && nextBottom >= surface - .02) {
                         if (landingSurface === null || surface < landingSurface) landingSurface = surface;
                         break;
                     }
@@ -17454,8 +17941,8 @@ function getPswcWinnerCount(username) {
                     : oldEdge >= blockEdge - epsilon && newEdge < blockEdge - epsilon;
                 if (!crosses) continue;
                 for (let iy = Math.max(0, Math.floor(top) - 1); iy <= Math.min(GRID_H - 1, Math.floor(bottom) + 1); iy++) {
-                    if (!activeStage[iy] || activeStage[iy][ix] !== 'HBK') continue;
-                    const overlapsSolidHalf = bottom > iy + 0.5 + epsilon && top < iy + 1 - epsilon;
+                    const surface = halfTileSurface(activeStage[iy]?.[ix],iy);
+                    const overlapsSolidHalf = bottom > surface + epsilon && top < iy + 1 - epsilon;
                     if (!overlapsSolidHalf) continue;
                     const stopX = movingRight ? ix - w : ix + 1;
                     if (boundary === null || (movingRight ? stopX < boundary : stopX > boundary)) boundary = stopX;
@@ -17713,6 +18200,9 @@ function getPswcWinnerCount(username) {
                 player.y = respawn.y;
                 player.vx = 0;
                 player.vy = 0;
+                player.reverseGravity = player.insideTorii = false;
+                player.nyFloor = player.mochiStretch = null;
+                player.dreamJumpFrame = null;
                 player.onGround = false;
                 player.wasInBeachWater = false;
                 player.wasInSnow = false;
@@ -17752,6 +18242,25 @@ function getPswcWinnerCount(username) {
 
         function getMovingPlatformOffset() {
             return Math.sin(Date.now() * 0.002);
+        }
+
+        function drawStageAvatar(ctx, cw, ch, inverted, px, py, pw, ph, skin, ghost, color, sprite, facing, name) {
+            if (inverted) {
+                ctx.save();
+                ctx.translate(0, 2*py+ph);
+                ctx.scale(1,-1);
+            }
+            drawPlayer(ctx,px,py,pw,ph,skin,ghost,color,sprite,facing,name);
+            if (inverted) ctx.restore();
+            // キャラと重なる鳥居の手前側だけを重ねる。BIGの4セルは一つの門。
+            const span = bigStageActive ? 2 : 1;
+            const w = span*cw, h = span*ch;
+            for (let y=Math.floor(py/h); y*h<py+ph; y++) {
+                for (let x=Math.floor(px/w); x*w<px+pw; x++) {
+                    if (activeStage[y*span]?.[x*span] === 'NYT')
+                        drawFestivalTile(ctx,x*w,y*h,w,h,'NYT',true,activeStage[y*span-1]?.[x*span]);
+                }
+            }
         }
 
         function drawGame() {
@@ -17876,12 +18385,18 @@ function getPswcWinnerCount(username) {
 
             // 紙吹雪は足場より手前、プレイヤー・敵より奥へ描画する。
             drawCrackerConfetti(cachedGameCtx, cw, ch);
+            const stretch = player.mochiStretch;
+            if (stretch && stretch.until > frameCount) {
+                const dy = Math.sin((stretch.until-frameCount)*Math.PI/14)*.65;
+                drawFestivalTile(cachedGameCtx,stretch.x*cw,(stretch.y-dy)*ch,cw,ch*(1+dy),'NYM');
+            }
 
             // 敵の描画
             for (let edi = 0; edi < enemies.length; edi++) {
                 const en = enemies[edi];
                 if(!en.dead) {
                     const enSize = en.size || 0.9;
+                    if (currentStageType === 'dream') drawDreamLight(cachedGameCtx,en,enSize,enSize,cw,ch);
                     if (en.isPurple) {
                         // チャージ中の予告エフェクト（収束する輪と火花）
                         if (en.chargeFrames > 0) {
@@ -18015,6 +18530,8 @@ function getPswcWinnerCount(username) {
                         cachedGameCtx.fillStyle = '#ffec8b';
                         cachedGameCtx.fillRect(en.x * cw + cw * .18, en.y * ch + ch * .38, cw * .18, ch * .18);
                         cachedGameCtx.fillRect(en.x * cw + cw * .55, en.y * ch + ch * .38, cw * .18, ch * .18);
+                    } else if (en.isDaruma) {
+                        drawFestivalTile(cachedGameCtx,en.x*cw,en.y*ch,cw*en.size,ch*en.size,'NYD');
                     } else if (en.isRbEnemy) {
                         cachedGameCtx.fillStyle = '#68727d';
                         cachedGameCtx.fillRect(en.x * cw, en.y * ch, cw*.9, ch*.9);
@@ -18158,7 +18675,7 @@ function getPswcWinnerCount(username) {
                     cachedGameCtx.globalAlpha = 0.5;
                     // ライ・アルバロステージでは、ゴーストも全員ライの専用スキンで統一する。
                     const ghostSkin = isRaiAlvaroStageType(currentStageType) ? 'rai_alvaro_stage_avatar' : (ghost.skin || 'default');
-                    drawPlayer(cachedGameCtx, gx * cw, gy * ch, player.w * cw, player.h * ch, ghostSkin, true, ghost.color || 'default', ghost.customSprite, gf, ghost.name);
+                    drawStageAvatar(cachedGameCtx, cw, ch, pos[4], gx * cw, gy * ch, player.w * cw, player.h * ch, ghostSkin, true, ghost.color || 'default', ghost.customSprite, gf, ghost.name);
                     
                     cachedGameCtx.fillStyle = "#fff";
                     cachedGameCtx.fillText(ghost.name, (gx + player.w/2) * cw, gy * ch - 10);
@@ -18185,7 +18702,8 @@ function getPswcWinnerCount(username) {
             }
             if (!isGhostSpectatorMode) {
                 const gameplaySkin = isRaiAlvaroStageType(currentStageType) ? 'rai_alvaro_stage_avatar' : equippedSkin;
-                drawPlayer(cachedGameCtx, player.x * cw, player.y * ch, player.w * cw, player.h * ch, gameplaySkin, false, equippedColor, customSpriteStore[gameplaySkin], player.facing, CONFIG.USERNAME);
+                if (currentStageType === 'dream') drawDreamLight(cachedGameCtx,player,player.w,player.h,cw,ch);
+                drawStageAvatar(cachedGameCtx, cw, ch, player.reverseGravity, player.x * cw, player.y * ch, player.w * cw, player.h * ch, gameplaySkin, false, equippedColor, customSpriteStore[gameplaySkin], player.facing, CONFIG.USERNAME);
             }
 
             // ライ・アルバロ: キャラクター横にスペシャルの再使用ゲージを表示
@@ -18466,7 +18984,7 @@ function getPswcWinnerCount(username) {
                     const otherFacing = otherPos[2] === 1 ? 'right' : 'left';
                     const otherSkin = isRaiAlvaroStageType(currentStageType) ? 'rai_alvaro_stage_avatar' : (otherGhost.skin || 'default');
                     cachedGameCtx.globalAlpha = 0.5;
-                    drawPlayer(cachedGameCtx, otherPos[0] * cw, otherPos[1] * ch, player.w * cw, player.h * ch, otherSkin, true, otherGhost.color || 'default', otherGhost.customSprite, otherFacing, otherGhost.name);
+                    drawStageAvatar(cachedGameCtx, cw, ch, otherPos[4], otherPos[0] * cw, otherPos[1] * ch, player.w * cw, player.h * ch, otherSkin, true, otherGhost.color || 'default', otherGhost.customSprite, otherFacing, otherGhost.name);
                     cachedGameCtx.fillStyle = '#fff';
                     cachedGameCtx.fillText(otherGhost.name || 'GHOST', (otherPos[0] + player.w / 2) * cw, otherPos[1] * ch - 10);
                 }
@@ -18476,7 +18994,7 @@ function getPswcWinnerCount(username) {
                     const gx = pos[0], gy = pos[1];
                     const gf = pos[2] === 1 ? 'right' : 'left';
                     const ghostSkin = isRaiAlvaroStageType(currentStageType) ? 'rai_alvaro_stage_avatar' : (ghost.skin || 'default');
-                    drawPlayer(cachedGameCtx, gx * cw, gy * ch, player.w * cw, player.h * ch, ghostSkin, false, ghost.color || 'default', ghost.customSprite, gf, ghost.name);
+                    drawStageAvatar(cachedGameCtx, cw, ch, pos[4], gx * cw, gy * ch, player.w * cw, player.h * ch, ghostSkin, false, ghost.color || 'default', ghost.customSprite, gf, ghost.name);
                     cachedGameCtx.fillStyle = '#fff';
                     cachedGameCtx.fillText(ghost.name || 'GHOST', (gx + player.w / 2) * cw, gy * ch - 10);
                 }
@@ -18728,7 +19246,8 @@ function getPswcWinnerCount(username) {
             localStorage.removeItem('pixel_stages_user');
             localStorage.removeItem('pixel_stages_pass');
             localStorage.removeItem('pixel_stages_remember');
-            const savedSession = getAuthSessionCookie();
+            const tabToken = tabSessionToken();
+            const savedSession = tabToken || getAuthSessionCookie();
             
             const versionEl = document.getElementById('current-version');
             if (versionEl) versionEl.textContent = `v${CONFIG.VERSION}`;
@@ -18780,8 +19299,10 @@ function getPswcWinnerCount(username) {
             setupMentionAutocomplete('guild-bulletin-input');
 
             if (savedSession) {
-                document.getElementById('remember-me').checked = true;
-                resumeLoginFromCookie();
+                document.getElementById('remember-me').checked = !tabToken;
+                resumeLoginFromCookie(savedSession);
+            } else {
+                document.getElementById('auth-overlay').classList.remove('resuming');
             }
         });
     </script>
